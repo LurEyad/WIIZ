@@ -1,0 +1,499 @@
+{
+  "app": {
+    "tagline": "GTA VI Mod Manager & Customizer"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "mods": "Mods",
+    "settings": "Settings"
+  },
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close"
+  },
+  "titlebar": {
+    "changePort": "Click to switch port or change folder",
+    "noPort": "Select port folder",
+    "detectedPorts": "Detected ports",
+    "manageInSettings": "Manage ports in Settings…"
+  },
+  "sidebar": {
+    "language": {
+      "title": "Arabic",
+      "subtitle": "Switch to Arabic"
+    }
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "loading": "Loading…"
+  },
+  "mods": {
+    "availableMods": "Mods",
+    "categories": {
+      "core": "Core Mods",
+      "gameplay": "Gameplay"
+    },
+    "shortcutKeyboard": "Keyboard",
+    "shortcutController": "Controller",
+    "installedSummary": "{{installed}} of {{total}} installed",
+    "fileCount": "{{count}} files",
+    "installingProgress": "Installing files and verifying SHA-256…",
+    "comingSoon": "Coming soon",
+    "collectionPending": "This collection is being assembled. Install files are not included yet; installation will appear after its components are packaged and compatibility is checked.",
+    "selectPortFirst": "Select port folder first",
+    "status": {
+      "installed": "Installed",
+      "update_available": "Update available",
+      "not_installed": "Not installed",
+      "broken": "Needs repair",
+      "installing": "Installing…",
+      "soon": "Coming soon"
+    },
+    "actions": {
+      "install": "Install",
+      "update": "Update",
+      "customize": "Customize",
+      "reinstall": "Reinstall",
+      "repair": "Repair",
+      "verify": "Verify",
+      "uninstall": "Uninstall"
+    },
+    "verifyBadgeOk": "Mod verified intact",
+    "verifyBadgeFail": "Needs repair ({{missing}} missing · {{modified}} modified)",
+    "toasts": {
+      "installed": "{{name}} installed successfully",
+      "updated": "{{name}} updated successfully",
+      "uninstalled": "{{name}} uninstalled cleanly",
+      "verifyOk": "Check complete — mod is intact and ready",
+      "verifyFailed": "Issue detected in mod — use Repair to restore it"
+    }
+  },
+  "customize": {
+    "title": "Customize Menu",
+    "subtitle": "Changes apply next time you start the game",
+    "menuLanguage": "Menu language",
+    "menuLanguageHint": "Language used inside the in-game menu.",
+    "openKey": "Open menu key",
+    "openKeyHint": "Keyboard key used to toggle the menu.",
+    "autoKey": "Auto (F4)",
+    "position": "Menu position",
+    "positionHint": "Side of the screen where the menu opens.",
+    "positions": {
+      "left": "Left",
+      "right": "Right"
+    },
+    "width": "Menu width",
+    "widthHint": "Horizontal size of the menu panel.",
+    "widths": {
+      "compact": "Compact",
+      "normal": "Normal",
+      "wide": "Wide"
+    },
+    "showLogo": "Show header banner",
+    "showLogoHint": "Display the banner image at the top of the menu.",
+    "showHints": "Show control hints",
+    "showHintsHint": "Display key and controller hints at the bottom.",
+    "styledHeadings": "Styled headings",
+    "styledHeadingsHint": "Use stylized headings for page titles.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Menu settings saved",
+    "languages": {
+      "ar-SA": "Arabic",
+      "en-US": "English",
+      "fr-FR": "French",
+      "de-DE": "German",
+      "es-MX": "Spanish",
+      "pt-BR": "Portuguese",
+      "ru-RU": "Russian",
+      "tr-TR": "Turkish",
+      "zh-CN": "Chinese"
+    }
+  },
+  "localization": {
+    "installingProgress": "Preparing Arabic pack, font & backups…",
+    "drawer": {
+      "title": "Customize Localization",
+      "subtitle": "Choose translation scope and Arabic font"
+    },
+    "hookStatus": {
+      "source_patched": {
+        "title": "Port source hook synced",
+        "desc": "Arabic runtime hook is integrated into this port's source with SHA-256 backups."
+      },
+      "native_hook": {
+        "title": "Native Arabic hook detected",
+        "desc": "This port binary natively supports Arabic localization loading."
+      },
+      "files_ready_hook_needed": {
+        "title": "Localization files ready in wiiz-arabic/",
+        "desc": "This pre-compiled port binary does not have the VICTORY_ARABIC_PACK runtime hook compiled in yet; files and config are staged cleanly without modifying port binaries."
+      }
+    },
+    "scope": {
+      "label": "What gets translated",
+      "full": "Full Game",
+      "custom": "Custom Sections",
+      "dialogue": "Dialogues Only",
+      "fullDesc": "Translates every section of the game.",
+      "customDesc": "Pick Arabic or English per game section.",
+      "dialogueDesc": "Dialogues only — menus stay in English."
+    },
+    "fonts": {
+      "label": "Arabic font",
+      "hint": "Choose a built-in Scaleform GFx Arabic font or import a custom LAF1 (.bin) font.",
+      "preview": "Preview",
+      "import": "Import (.bin)"
+    },
+    "preview": {
+      "title": "Arabic Font Preview",
+      "subtitle": "Inspect letters, connected RTL shaping, subtitles, numbers, and mixed text",
+      "mode": "Preview mode",
+      "tabs": {
+        "live": "Interactive",
+        "ingame": "In-game comparison"
+      },
+      "ingameHint": "Actual Scaleform GFx rendering inside GTA VI for all 4 built-in Arabic fonts.",
+      "uiMenu": "Game UI & Menus",
+      "subtitles": "Dialogue Subtitles",
+      "letters": "Arabic Letters & RTL Shaping",
+      "mixedAndNumbers": "Numbers, Punctuation & Mixed Text",
+      "tryYourOwn": "Live test — type any sentence",
+      "chooseFont": "Select this font"
+    },
+    "mode": {
+      "label": "Injection mode",
+      "hook": "Full Hook",
+      "fit": "Strict Fit",
+      "probe": "Safe Truncate",
+      "hookDesc": "Recommended: returns full-length UTF-8 Arabic strings without truncation.",
+      "fitDesc": "Lossless: only replaces strings whose byte length fits the original English slot.",
+      "probeDesc": "Safely truncates overflowing strings on UTF-8 character boundaries."
+    },
+    "includeXx": "Include undecided tables (XX)",
+    "includeXxHint": "Also patch string tables without explicit English language markers.",
+    "rebuildSource": "Rebuild port with Cargo",
+    "rebuildSourceHint": "Automatically run Cargo release build after patching this source port.",
+    "updates": {
+      "label": "Localization updates",
+      "hint": "Installed / bundled version: v{{version}}",
+      "check": "Check updates",
+      "updateNow": "Update now",
+      "newAvailable": "Update available: v{{current}} → v{{latest}}",
+      "upToDate": "Up to date (v{{version}})"
+    },
+    "logs": {
+      "title": "Operation log ({{count}})",
+      "backupsCount": "{{count}} backup(s) tracked",
+      "toggle": "Show / hide",
+      "empty": "No operations recorded for this port yet."
+    },
+    "actions": {
+      "customizeAndFonts": "Customize & Fonts",
+      "customizeBeforeInstall": "Customize",
+      "applyChanges": "Apply changes",
+      "remove": "Remove Localization"
+    },
+    "toasts": {
+      "installed": "Arabic Localization installed successfully",
+      "customized": "Localization font & settings updated",
+      "uninstalled": "Arabic Localization removed and original files restored",
+      "verifyOk": "Verified {{count}} files & {{backups}} backup(s) intact",
+      "verifyOkNoBackups": "Verified {{count}} files — all intact (no original files modified)",
+      "verifyFail": "Integrity issue: {{missing}} missing, {{modified}} modified",
+      "fontImported": "Imported custom LAF1 font: {{name}}",
+      "updateAvailable": "Localization update v{{version}} is available",
+      "upToDate": "Localization is up to date (v{{version}})",
+      "updated": "Updated Arabic Localization to v{{version}}"
+    }
+  },
+  "gitc": {
+    "subtitle": "Frame Boost · Visual Enhancement",
+    "installingProgress": "Downloading & installing Frame Generation…",
+    "updatingProgress": "Updating Frame Generation while preserving your settings…",
+    "installedVersion": "Installed: v{{version}}",
+    "latestVersion": "Latest: v{{version}}",
+    "actions": {
+      "details": "Details",
+      "update": "Update",
+      "checkUpdate": "Check for updates",
+      "continueInstall": "Continue & Install",
+      "changePreset": "Customize settings & preset",
+      "confirmPreset": "Save & Apply",
+      "savePrefs": "Save preferences",
+      "selectNrDll": "Select local file",
+      "installNrDll": "Install file",
+      "installRecommendedNr": "Install recommended",
+      "otherVersions": "Other versions",
+      "copyNrDll": "Copy to root",
+      "done": "Done"
+    },
+    "req": {
+      "gpu": "Graphics card",
+      "compatible": "Compatible",
+      "incompatible": "Incompatible",
+      "driverOutdated": "Your NVIDIA driver ({{version}}) is older than 616.56 — updating is recommended for Frame Generation.",
+      "nrFile": "Neural Rendering file",
+      "present": "Present",
+      "readyToMove": "Ready to move",
+      "needsInstall": "Needs install",
+      "needsFix": "Wrong GPU build",
+      "frameGen": "Frame Generation",
+      "builtInF5Low": "Built-in (F5Low)",
+      "storage": "Storage space",
+      "sufficient": "Sufficient",
+      "insufficient": "Insufficient",
+      "chooseNrVersion": "Choose the Neural Rendering build for your GPU: original 310.9.16 for RTX 50, or cross-generation 310.9.16 (20/30/40/50) for RTX 20/30/40 (also works on RTX 50). You can also select a local file:",
+      "nrRtx50Title": "Neural Rendering 310.9.16 — RTX 50 (Original NVIDIA build)",
+      "nrCompatTitle": "Neural Rendering 310.9.16 — RTX 20/30/40 (Compatibility build)",
+      "loadingVersions": "Loading versions…",
+      "installingNr": "Installing file…"
+    },
+    "presets": {
+      "modalTitle": "Frame Generation Setup",
+      "modalSubtitle": "Applied once during installation — your in-game Insert menu edits are always preserved.",
+      "recommended": "Recommended",
+      "max_quality": {
+        "name": "Maximum Quality",
+        "desc": "Runs DLSS 5 at full 100% working scale with skin/face protection and F5Low 3x Frame Gen for the sharpest image.",
+        "summary": "DLSS 5: 100% · Skin Protection: ON · Frame Gen: 3x"
+      },
+      "high_quality": {
+        "name": "Maximum Quality",
+        "desc": "Runs DLSS 5 at full 100% working scale with skin/face protection and F5Low 3x Frame Gen for the sharpest image.",
+        "summary": "DLSS 5: 100% · Skin Protection: ON · Frame Gen: 3x"
+      },
+      "balanced": {
+        "name": "Balanced",
+        "desc": "Balances DLSS 5 quality (75% scale) and face protection with F5Low 3x Frame Gen for smooth everyday play.",
+        "summary": "DLSS 5: 75% · Skin Protection: ON · Frame Gen: 3x"
+      },
+      "light": {
+        "name": "Performance",
+        "desc": "Lighter GPU load at 50% DLSS 5 scale paired with F5Low 3x Frame Gen for maximum frame rates.",
+        "summary": "DLSS 5: 50% · Skin Protection: OFF · Frame Gen: 3x"
+      },
+      "performance": {
+        "name": "Performance",
+        "desc": "Lighter GPU load at 50% DLSS 5 scale paired with F5Low 3x Frame Gen for maximum frame rates.",
+        "summary": "DLSS 5: 50% · Skin Protection: OFF · Frame Gen: 3x"
+      },
+      "custom": {
+        "name": "Custom",
+        "desc": "Fine-tune every verified DLSS 5 option (scale, style, skin protection, passes), F5Low Frame Gen (2x/3x/4x), and FPS counter.",
+        "summary": "Full control over DLSS 5 + Frame Gen + FPS"
+      },
+      "developer_default": {
+        "name": "Original Defaults",
+        "desc": "Installs the package with unmodified developer defaults without applying any preset overrides.",
+        "summary": "Stock OptiScaler-F5 defaults (no overrides)"
+      },
+      "manual": {
+        "nrGroup": "DLSS 5 (Neural Rendering)",
+        "nrEnabledLabel": "Auto-enable DLSS 5 Neural Rendering",
+        "nrEnabledHint": "Off by default — enable here to start active, or toggle anytime in-game via Insert.",
+        "resolutionLabel": "Working Scale",
+        "resolutionHint": "Scale processed by the neural model. Lower scales reduce GPU load.",
+        "styleLabel": "Visual Style",
+        "styleHint": "Selects the lighting and detail tone applied by the model.",
+        "keepFacesLabel": "Skin & Face Protection",
+        "keepFacesHint": "Protects character facial details from over-processing.",
+        "passCountLabel": "Model Passes",
+        "passCountHint": "1 pass is recommended; higher pass counts intensify the effect and GPU load.",
+        "fgGroup": "F5Low Frame Generation & Overlay",
+        "fgEnabledLabel": "Enable Frame Generation (F5Low)",
+        "fgEnabledHint": "Smooth multi-frame generation — keep the port's built-in Frame Gen set to Off.",
+        "fgMultLabel": "Frame Gen Multiplier",
+        "fgMultHint": "Choose 2x, 3x (proven default), or 4x interpolation.",
+        "showFpsLabel": "Show FPS Overlay",
+        "showFpsHint": "Displays the live FPS counter in-game (toggle anytime with R)."
+      }
+    },
+    "postInstall": {
+      "title": "Installation Complete",
+      "line1": "Frame Generation installed successfully.",
+      "line2": "3x Frame Generation starts active automatically (keep the port's built-in Frame Gen Off).",
+      "line3": "Press Insert in-game anytime to tweak settings, and R to toggle the FPS counter."
+    },
+    "details": {
+      "title": "Frame Generation",
+      "customizeTitle": "Customize Frame Generation",
+      "subtitle": "Frame Boost · Visual Enhancement",
+      "versionSection": "Version & Updates",
+      "upToDate": "You are on the latest official release (v{{version}}).",
+      "updateAvailable": "New official release available: v{{latest}}",
+      "updatePreservesNote": "Updating replaces engine files only and never overwrites your OptiScaler.ini or in-game edits.",
+      "backupsProtected": "{{count}} original file(s) backed up 1:1",
+      "settingsSection": "Settings & Customization",
+      "initialPreset": "Selected preset",
+      "liveState": "Active configuration",
+      "modifiedInGame": "Modified in-game",
+      "matchesPreset": "Matches Wiiz settings",
+      "presetNeverReapplied": "Wiiz never overwrites your settings automatically on launch or update.",
+      "changePresetWarn": "You edited settings in-game; saving here will update the selected keys in OptiScaler.ini.",
+      "requirementsSection": "Requirements & Environment",
+      "gpu": "Graphics card",
+      "gpuUnknown": "Could not detect GPU",
+      "gpuNonRtx": "NVIDIA GeForce RTX GPU is required.",
+      "nrDll": "NVIDIA Runtime (nvngx_dlssnr.dll)",
+      "nrDllPresent": "Present in port root folder",
+      "nrDllInLegacy": "Found in old GITC-Uplift folder — click to copy to port root",
+      "nrDllMissing": "Missing beside game .exe (required for DLSS 5 Neural Rendering)",
+      "diskAndWrite": "Folder permissions & storage",
+      "writableOk": "Writable ({{space}} free)",
+      "notWritable": "Folder is not writable",
+      "conflictsSection": "Notes & Conflicts",
+      "noConflicts": "No conflicts detected.",
+      "logsSection": "Operation logs ({{count}})",
+      "logsEmpty": "No events recorded yet.",
+      "scales": {
+        "100": "100% (Full)",
+        "75": "75% (Balanced)",
+        "50": "50% (Performance)"
+      },
+      "styles": {
+        "0": "Standard",
+        "1": "Natural",
+        "2": "Cinematic"
+      }
+    },
+    "toasts": {
+      "installed": "Frame Generation installed successfully",
+      "updated": "Frame Generation updated to v{{version}} — your settings were preserved",
+      "presetChanged": "Frame Generation settings saved and applied",
+      "prefsSaved": "Customization saved — will be applied on install",
+      "uninstalled": "Frame Generation removed cleanly and all original files restored",
+      "verifyOk": "Verified {{count}} files — all intact",
+      "verifyFail": "Found {{missing}} missing and {{modified}} modified files",
+      "nrDllImported": "Required runtime file installed cleanly in the port folder",
+      "updateAvailable": "Frame Generation v{{version}} is available",
+      "upToDate": "Frame Generation is up to date (v{{version}})"
+    }
+  },
+  "cars": {
+    "drawer": {
+      "title": "Customize Cars",
+      "subtitle": "Add GTA VI .zft car files (or .rar / .zip packs) for native in-engine replacement",
+      "carsTitle": "Added Vehicles ({{count}})",
+      "carsHint": "Import a .zft file or .rar / .zip car pack — target vehicle is detected automatically.",
+      "importZft": "Add Car (.zft / .rar)",
+      "importing": "Importing…",
+      "openFolder": "Open Cars folder",
+      "noCarsTitle": "No custom cars added yet",
+      "noCarsHint": "Click \"Add Car\" and pick a .zft, .rar, or .zip file to replace an in-game vehicle.",
+      "replacesLabel": "Replaces:",
+      "deleteCar": "Delete car",
+      "changeTarget": "Change replaced in-game vehicle",
+      "searchVehicle": "Search GTA VI vehicles (e.g. chavosxs, banshee)…",
+      "masterEnabled": "Enable Cars Mod",
+      "masterEnabledHint": "When disabled, all vehicles return to stock on next game launch.",
+      "howToUse": "After adding a car and saving, launch the game and spawn the replaced vehicle via Menu (e.g. chavosxs) or find it in traffic. Original game files are never modified.",
+      "loaderLog": "Vehicle loader log (wiiz_cars.log)",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "saveApply": "Save & Apply",
+      "saveOnly": "Save Settings",
+      "saveInstall": "Save & Install"
+    },
+    "toasts": {
+      "imported": "Added {{name}} replacing {{target}} successfully",
+      "importedMany": "Added {{count}} vehicles successfully",
+      "deleted": "Removed {{name}} and restored original vehicle",
+      "savedLive": "Cars settings saved — active on next game launch",
+      "savedPre": "Cars settings saved — will apply automatically on install"
+    }
+  },
+  "hustling": {
+    "title": "Customize Black Market",
+    "subtitle": "Language, keyboard shortcuts & options — hot-reloads live",
+    "language": "In-game mod language",
+    "languageHint": "Switches the Black Market phone app, menus, notifications & tutorial between Arabic and English.",
+    "languages": {
+      "ar": "العربية",
+      "en": "English"
+    },
+    "keysSection": "Keyboard shortcuts (optional)",
+    "keysClickHint": "Click any key badge to change it — controllers work automatically out of the box.",
+    "heroControls": {
+      "openApp": "Open Black Market",
+      "accept": "Accept / Hand over",
+      "interact": "Plug / Sell"
+    },
+    "psGuide": {
+      "title": "PlayStation Controller Controls",
+      "openPhone": "Pull out phone and open Black Market",
+      "accept": "Accept order or hand over package",
+      "decline": "Ignore text or cancel order",
+      "later": "Book order for later",
+      "plugSell": "Plug / Sell / Crew menu (while locked on)",
+      "labDoor": "Lab / Grow pot / Lock trap house door",
+      "navigate": "Navigate, select & go back in app"
+    },
+    "keyMenu": "Close app / Toggle dealing (Ctrl+Key)",
+    "keyMenuHint": "Default: O",
+    "keyUse": "Select / Plug menu",
+    "keyUseHint": "Default: U",
+    "keyYes": "Accept / Hand over",
+    "keyNo": "Decline / Cancel",
+    "keyLater": "Book order for later",
+    "keyLaterHint": "Default: H",
+    "showBag": "Show stash bag on back",
+    "showBagHint": "Wear the backpack/duffel bag with straps when carrying >28g, or hide it completely.",
+    "wallpaper": "Custom phone wallpaper",
+    "wallpaperHint": "Use the mod's custom wallpaper on the in-game phone.",
+    "adminMenu": "Enable Test / Admin menu",
+    "adminMenuHint": "Quick menu for testing items & labs (off by default for normal play).",
+    "keyAdmin": "Test menu key",
+    "viseNote": "Wiiz automatically installs the Arabic-enabled VISE engine and disables the virtual controller plugin (vise-mnk) so gamepads, Menu, and Arabic Localization work together cleanly.",
+    "saved": "Black Market settings saved",
+    "conflicts": {
+      "menuKey": "Warning: one of your keys matches Wiiz Menu's key ({{key}}) — pick a different key to avoid overlap.",
+      "dlssKey": "Warning: Insert is used by Frame Generation — pick another key.",
+      "duplicateKey": "Warning: two shortcuts use the same key — assign distinct keys."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your port folder, mod checks, and language",
+    "sections": {
+      "port": "Port folder",
+      "integrity": "Mod Integrity",
+      "general": "General",
+      "about": "About"
+    },
+    "currentPort": "Active port",
+    "noPortHint": "Pick your port executable (vodka.exe / larp.exe) or select its folder.",
+    "autoDetect": "Auto-detect",
+    "scanning": "Scanning…",
+    "pickExe": "Select port (.exe)",
+    "pickFolder": "Select folder",
+    "openFolder": "Open folder",
+    "detectedPorts": "Detected ports ({{count}})",
+    "detectedPortsHint": "Choose which port Wiiz installs and manages mods for.",
+    "selected": "Selected",
+    "usePort": "Use",
+    "verifyFiles": "Verify installed mods",
+    "verifyFilesHint": "Checks every installed mod and confirms all components are intact.",
+    "verifyNow": "Verify mods",
+    "verifying": "Verifying…",
+    "verifyAllOk": "All mods intact ({{healthy}} of {{checked}})",
+    "verifyAllIssues": "{{broken}} of {{checked}} mods need repair",
+    "language": "Language",
+    "languageHint": "Interface language and layout direction.",
+    "languages": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "dataFolder": "Data folder",
+    "toasts": {
+      "portsFound": "Found {{count}} port(s) — active: {{label}}",
+      "portSelected": "Selected {{label}}",
+      "noPortFound": "No port folder was found automatically — choose it manually",
+      "nothingToVerify": "No mods are installed to verify yet",
+      "verifyIssues": "Found {{count}} missing or modified files — use Repair on the Mods tab"
+    }
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "id": "wiiz-contractor",
+  "version": "2.0.0-b9-ar.1",
+  "payload_sha256": "243e16f9f3cbcd866537e6a21abc225c605adfa1676cd00a66afed020891747c",
+  "payload_size": 2033982,
+  "installed_size": 3048247,
+  "file_count": 52,
+  "files": [
+    {
+      "archive_path": "plugins/contractor-dress.asi",
+      "size": 202240,
+      "sha256": "0a161c613ff572cc07a476ffcdfb063728ea9abf6f467f66a81a99d5fb6fe2f4"
+    },
+    {
+      "archive_path": "plugins/contractor-helper.bin",
+      "size": 486912,
+      "sha256": "48b230b24aac365745631f170fe262932a8b6b193887d4d7bcf5cec9936170c8"
+    },
+    {
+      "archive_path": "plugins/contractor-pay.asi",
+      "size": 236032,
+      "sha256": "a54890368d27e0b65771cda40da7727a2dc06707a9ee535a06f7523ed897b9b5"
+    },
+    {
+      "archive_path": "plugins/contractor-prone.asi",
+      "size": 165376,
+      "sha256": "38db182dd49327265d4d72c3ee392d11775c1191843b8447765000a67801ef70"
+    },
+    {
+      "archive_path": "scripts/contractor.luau",
+      "size": 69929,
+      "sha256": "5b7279fb4415a8d9be461b6e3eeaf581a943b1bf4ac910e9360ef23529dc2a74"
+    },
+    {
+      "archive_path": "scripts/contractor_cover.luau",
+      "size": 67526,
+      "sha256": "b260f4f2e6d7a8d8288051e93a957d15fcfbdb68304f375d0c8bd2ba433f63d1"
+    },
+    {
+      "archive_path": "scripts/contractor_moves.luau",
+      "size": 31823,
+      "sha256": "6858719dd09cfcecbd654b4dff00cf77ce01848e004bc0a725fd5ecd5e7fbdf0"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_barge.luau",
+      "size": 45682,
+      "sha256": "bc9b1b9d7863deb381038fb967a3cef0003564e0c8afc7917119123793c91a7e"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_buff.luau",
+      "size": 12630,
+      "sha256": "6dc360db009d2c6f18240012b7dfc8dacee582b3c770e7a8ee827f52c4d15e9a"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_carlist.luau",
+      "size": 5387,
+      "sha256": "643241f130a3554df8e8d6911ad1119b247272206f83f97f0a0a4589afd34161"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_crew.luau",
+      "size": 46616,
+      "sha256": "e73fc1bf5c7192fec271410e33a12dc372500692ff6e6d7cdc6419bb1dca6cc7"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_files.luau",
+      "size": 15900,
+      "sha256": "88fd263bff28c56a53118f583dc5a3c5bf869a3d0cf7e93f31ed6528a8e0d69a"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_font.luau",
+      "size": 2021,
+      "sha256": "082e37b31afa9a0a609ec47e1b17de98d4ddd07fa2bfdd4710357d962b929ec9"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_icon.png",
+      "size": 16889,
+      "sha256": "b3c3e5031e7a8c951f71198d795d0bad67335823a533b294d346c3171477f80e"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_keys.luau",
+      "size": 13244,
+      "sha256": "b8ff063386176d8f2284e186794a316cc691148d07017051c7653266f97601d7"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_kit.luau",
+      "size": 11628,
+      "sha256": "bc0c9e53c5369baf5cd1e6fee3dd213a0d9313bad66b2af2125953616dcc6e63"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_mansion.luau",
+      "size": 44131,
+      "sha256": "54a8cbd1360ad70ecd01e8b08f8d7be74c0bca625383095cd314295019bbaf6b"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_more.luau",
+      "size": 4467,
+      "sha256": "2fb2a5bb5e06ff6d62b508a8b61d45c5485a26df5ae3251750d9ae98656dec76"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_party.wav",
+      "size": 1228844,
+      "sha256": "34d38a8ac441db322568dbe9d9da1073bcd55f3da3855397e2dcd0a08069a2e3"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_prone.luau",
+      "size": 14121,
+      "sha256": "52ea11b7137b14ea24cdd9d47888bbeab5cfb87100636d73143c061bddd74167"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_rank.luau",
+      "size": 4203,
+      "sha256": "c79cfe358941654cf11d8549fa243661bf877c410d195761668891e3046a0908"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_roles.luau",
+      "size": 22612,
+      "sha256": "f7bce3240fccf72d3b4218ebd58d79d801b51ec13843c53ea481a4c467c38bf2"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_routine.luau",
+      "size": 4218,
+      "sha256": "b8a26364001d0cda19cdb7659eb4043fc03dd90855c73346b99b0894033f45aa"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_screen.luau",
+      "size": 42301,
+      "sha256": "28e4d5916dbee6db05ccebf05a61f8083bce5227a410ce0aeb3072479773cb6c"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_snipe.luau",
+      "size": 9687,
+      "sha256": "a48e5495ddf13fedb92a6697742925e98f159ec08d6efc122bc203255c6319db"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_stage.luau",
+      "size": 21924,
+      "sha256": "142e3e27eb0cb6a7cd17c6d25ba26692a14dbff3dc0fe312211dd4f6cddc3e1a"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_stealth.luau",
+      "size": 10730,
+      "sha256": "b14f42cfe202e7d178e04422a6d99f49c9c47948f4f07cafb3930bf340267a97"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_story.luau",
+      "size": 9349,
+      "sha256": "460aea3b047e4d68939ee0fe4881b82d09c567f6db66ee362a3c91b95ee50f0f"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_tile.luau",
+      "size": 3011,
+      "sha256": "18c1c1fd8ec5d901824f12e0eaea7b79a16c6b012d9d3ead6a5266826ba327d7"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_uniforms.luau",
+      "size": 14071,
+      "sha256": "cc1430e74044fc6d83b89c7970ad82c0e7cedd265b126152f6dce57e88e20c3e"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_vehicles.luau",
+      "size": 2317,
+      "sha256": "5d293d77e3efe837aba077d1f2f15d41436814cf53f84e5610efc44f533a4568"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_watch.luau",
+      "size": 7240,
+      "sha256": "2ab23678b0dfe8cb222e118390815c807641965d86288d7eb876a29170cb6128"
+    },
+    {
+      "archive_path": "scripts/lib/contractor_yacht.luau",
+      "size": 52538,
+      "sha256": "69a080b9755e9ae04544429b007e56f8ce057086b4b92e0caa3a1ccb3334c08a"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_anchor.png",
+      "size": 3105,
+      "sha256": "34e6aa48d530ea9d360e828d06267e671f48c9fc5da0b98671241395fca05f5f"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_badge.png",
+      "size": 2583,
+      "sha256": "c7c8dfb382d5aaddab64c9ac41511ccf1fec96a976b2bb3dfed335f5c671366f"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_cicada.png",
+      "size": 19896,
+      "sha256": "2cb8698c93642d29ce8965d660f268fcd0e03f46d1935005e15b7446da1fbade"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_flame.png",
+      "size": 2699,
+      "sha256": "0aea403898325fcaddd0c8a7e76f169ad3e3a3a988f3b12d1665a2d09cc37d17"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_glass.png",
+      "size": 1935,
+      "sha256": "143bf206eea4f60928b8d52dade026a7409db18d8ff5d5c7660f0b109f4d53f3"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_hardhat.png",
+      "size": 1901,
+      "sha256": "3fbe726ca9919326e40b851e6b6c1b1a8bea4d940a27d49943bb5457681527df"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_idcard.png",
+      "size": 2431,
+      "sha256": "d85542f7001c6eacf3c732f55fcbf598dac6876733ccc293ff6d1305a78a754e"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_key.png",
+      "size": 2297,
+      "sha256": "698e365bdef661590d3214cf2c16122341b9d647d47accac72b94fd5f4a71739"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_leaf.png",
+      "size": 3257,
+      "sha256": "c9857b09c16eb72227da908f269347ea9bc72ba76172b657496ec1aa2eb072d6"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_mask.png",
+      "size": 2799,
+      "sha256": "aed416aa811365a044e1c64b21a7633626512c40a3152c00e419485b15522fa1"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_medic.png",
+      "size": 1377,
+      "sha256": "5b54fbf65116b3684d0dab41a6a083f1a97edf7f342989514e5ba91c10d6c545"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_plane.png",
+      "size": 1842,
+      "sha256": "cf8d9dfecb4eedaaffe4db05ba4965fda6e046aed29007afcd6af8cbee849bb3"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_plus.png",
+      "size": 1440,
+      "sha256": "3d1749ff0c77908895591eefd447d60f4ce29e3b97d89e85f1a81a3c0b10a730"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_shades.png",
+      "size": 2089,
+      "sha256": "af522de6684971808666ddee83169f595da6b10bb48fd9b2318e83f0acb4b15f"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_shield.png",
+      "size": 2574,
+      "sha256": "575e8978e99f8da2694aef2f9e32acf5b1889fe4c4340de97549ce3860059859"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_star.png",
+      "size": 2535,
+      "sha256": "be8a8313961b02e1e9d0df33dbd3894b64ce86d891826fdeab73c006a4daf3c8"
+    },
+    {
+      "archive_path": "scripts/lib/disguise/contractor_dis_unseen.png",
+      "size": 3100,
+      "sha256": "1512373464f4a2680908f509c90374187c46a2137d127cdecba3c2a7907c0278"
+    },
+    {
+      "archive_path": "scripts/lib/wiiz_contractor_cfg.luau",
+      "size": 145,
+      "sha256": "9322d300af32271d8235abd81c36c84e726028ca307ddc9a185ccbd140c6abaf"
+    },
+    {
+      "archive_path": "scripts/lib/wiiz_contractor_i18n.luau",
+      "size": 64643,
+      "sha256": "ff6be759efcb9b40747174c0f6299bc4b3f09689651dfde3fd9981050736bc3a"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "wiiz-rent",
+  "version": "1.0.0-ar.9",
+  "payload_sha256": "2baecd963510a5fb3d9dadc75879533f322df5ed35c617271ec951aab7fd8163",
+  "payload_size": 208736,
+  "installed_size": 422321,
+  "file_count": 7,
+  "files": [
+    {
+      "archive_path": "scripts/lib/rent_gangs.luau",
+      "size": 23340,
+      "sha256": "38d94d0af14d2115ccf51326a8d4604c37516ec3bb504feae6536635e7aa0f67"
+    },
+    {
+      "archive_path": "scripts/lib/rent_phone.luau",
+      "size": 34950,
+      "sha256": "7a81c3f1caee7e75686b8a1b9fc25f498bb087dc19bbc160dd9e6bd2c098cb0a"
+    },
+    {
+      "archive_path": "scripts/lib/rent_streets.luau",
+      "size": 181252,
+      "sha256": "7cf650dabf46b07213fcec732f3da41d825f95c1e7064d5a59b560b83e05bff5"
+    },
+    {
+      "archive_path": "scripts/lib/wiiz_rent_cfg.luau",
+      "size": 146,
+      "sha256": "425655632ac6179a93c9cacd05c4bf2f21e543e4c24b323a5a181522f0b934bc"
+    },
+    {
+      "archive_path": "scripts/lib/wiiz_rent_i18n.luau",
+      "size": 55892,
+      "sha256": "d5a516794ee893a0cb978690a91b0b90b615cb439424c9f761caec3d3197eb4f"
+    },
+    {
+      "archive_path": "scripts/rent/icon.png",
+      "size": 16906,
+      "sha256": "655e0c90b85a05b1c6c40c420d381dc0cc4998cdb75d3e5a6407a5e14dfc2d64"
+    },
+    {
+      "archive_path": "scripts/rent_mod.luau",
+      "size": 109835,
+      "sha256": "4b352ae8a0f5381287eaa08ff8cd047ed2eef141d1432d7ce767c5938c976638"
+    }
+  ]
+}

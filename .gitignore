@@ -1,0 +1,32 @@
+# Dependencies & Frontend Build
+node_modules/
+dist/
+*.local
+
+# Rust / Tauri Build Outputs
+src-tauri/target/
+src-tauri/gen/schemas/
+arabic-asi/target/
+cars-dll/target/
+wiiz-menu-src/build/
+wiiz-cars-src/build/
+
+# Mod Sources, Large Release Binaries & Mod Zips (local-only; never pushed to public GitHub repo)
+release/
+release-staging/
+packages/*/payload.zip
+packages/*/WiizArabic.asi
+packages/wiiz-cars/wiiz_demo_sedan.glb
+wiiz-menu-src/
+arabic-asi/
+cars-dll/
+wiiz-cars-src/
+
+# Editor / OS / Logs
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.work/

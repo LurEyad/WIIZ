@@ -1,0 +1,125 @@
+@import "@fontsource-variable/manrope/wght.css";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+@import "@fontsource/cairo/arabic-400.css";
+@import "@fontsource/cairo/arabic-600.css";
+@import "@fontsource/cairo/arabic-700.css";
+@import "@fontsource/amiri/arabic-400.css";
+@import "@fontsource/amiri/arabic-700.css";
+@import "tailwindcss";
+
+/*
+ * Wiiz design tokens — sleek obsidian studio aesthetic with crisp hairline
+ * borders, layered dark glass panels, and warm Vice Sunset coral accent.
+ */
+@theme {
+  --font-sans: "Manrope Variable", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Manrope Variable", "Segoe UI", system-ui, sans-serif;
+  --font-brand: "Archivo Variable", "Manrope Variable", sans-serif;
+
+  /* Surfaces */
+  --color-shell: #08090d;
+  --color-panel: #0d0f14;
+  --color-raised: #141720;
+  --color-raised-hover: #1b1f2b;
+  --color-elevated: #191d28;
+  --color-hover: #1e2330;
+  --color-line: #222634;
+  --color-well: #0a0c11;
+
+  /* Text */
+  --color-fg: #f7f8fa;
+  --color-fg-soft: #b6bccb;
+  --color-fg-muted: #7c8396;
+  --color-fg-faint: #4d5364;
+  --color-caption: #767d90;
+
+  /* Accent — Vice Sunset Coral */
+  --color-accent: #f4723c;
+  --color-accent-hover: #ff8552;
+  --color-accent-press: #dc5f2a;
+  --color-accent-ink: #170a04;
+  --color-accent-dim: #462a21;
+  --color-accent-dim-ink: #8a6456;
+
+  /* Secondary accents */
+  --color-violet: #8b6cff;
+  --color-violet-ink: #ebe6ff;
+  --color-sky: #4db8f0;
+  --color-sky-ink: #e6f6ff;
+
+  /* Status */
+  --color-ok: #4ade80;
+  --color-warn: #f5c443;
+  --color-danger: #f25f5c;
+  --color-idle: #5d6375;
+
+  --radius-card: 12px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    color-scheme: dark;
+    background: var(--color-shell);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    user-select: none;
+  }
+
+  html[dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  }
+}
+
+@layer components {
+  .scroll-area {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility font-brand-wide {
+  font-family: var(--font-brand);
+  font-stretch: 125%;
+  font-weight: 900;
+}

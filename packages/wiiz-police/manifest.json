@@ -1,0 +1,46 @@
+{
+  "id": "wiiz-police",
+  "version": "0.7.0-ar.2",
+  "payload_sha256": "3dd685d3c66cf313c4f90e3908d021363d7dfbbccfd1cb9de0edda394d6ec679",
+  "payload_size": 66271375,
+  "installed_size": 76840894,
+  "file_count": 7,
+  "string_count": 1602,
+  "files": [
+    {
+      "archive_path": "mods/WiizPolice.dll",
+      "size": 75057152,
+      "sha256": "949cf869602d4cc7fcaad72590216dbc823c2f42d0b26dd9730d035b9974d4c2"
+    },
+    {
+      "archive_path": "mods/WiizPolice/WiizPolice-station.ini",
+      "size": 1285,
+      "sha256": "d515110624253ee357273c6b856ac5a24dbaa0c8d74db3238d8a7c9ebc318a28"
+    },
+    {
+      "archive_path": "mods/WiizPolice/WiizPolice-streets.ini",
+      "size": 27072,
+      "sha256": "bc4f305f0f1d3f02dc754008de7cb0aa78f4c11ff739056f7e3a8734ebf170a5"
+    },
+    {
+      "archive_path": "mods/WiizPolice/WiizPoliceHud.renderer",
+      "size": 1306624,
+      "sha256": "b51f44cf2d0fad25bd2f54b765096b8848329dfdbf7c136a142a92aaa3e5c3c4"
+    },
+    {
+      "archive_path": "mods/WiizPolice/fonts/Almarai-Bold.ttf",
+      "size": 156672,
+      "sha256": "06401391b5b39fbcf2bc0c6a6e03faf992435e7b011183a1861737e913af8613"
+    },
+    {
+      "archive_path": "mods/WiizPolice/fonts/Almarai-Regular.ttf",
+      "size": 152824,
+      "sha256": "5b5cad33c8e5922083728d271cdcda91f96ba291f1307eccc4f4ef732dc19622"
+    },
+    {
+      "archive_path": "mods/WiizPolice/locales/ar-SA.ini",
+      "size": 139265,
+      "sha256": "e66dc0166ca9a5607d48692dbe2f62b062092495f5b171bce637d44db1f9bb08"
+    }
+  ]
+}

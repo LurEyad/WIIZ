@@ -1,0 +1,15 @@
+{
+  "id": "wiiz-discord-rpc",
+  "version": "0.4.1",
+  "payload_sha256": "40827663ece49acdb8db7b168bcd944ec6b5ba4ed0f5a9cb97bff40c975a8e06",
+  "payload_size": 268442,
+  "installed_size": 560640,
+  "file_count": 1,
+  "files": [
+    {
+      "archive_path": "mods/vi_rpc.asi",
+      "size": 560640,
+      "sha256": "2cae4be8aba96bcbf5e9bcfd3d0cef819c7b4c0226956460eb296f23af77369d"
+    }
+  ]
+}

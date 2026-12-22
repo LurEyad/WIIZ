@@ -1,0 +1,20 @@
+{
+  "id": "wiiz-cars",
+  "version": "3.1.0",
+  "payload_sha256": "d4fcaed7ea5a28e5e40cfbf4533420039ee6200c39a285bd3a63e57c18ed525b",
+  "payload_size": 156572,
+  "installed_size": 295463,
+  "file_count": 2,
+  "files": [
+    {
+      "archive_path": "mods/WiizCars.dll",
+      "size": 295424,
+      "sha256": "80f77d79836a447c5cc01694263284673a241f48dcff8e9c3ef1f2d54811e8df"
+    },
+    {
+      "archive_path": "mods/WiizCars/cars.ini",
+      "size": 39,
+      "sha256": "d15a3c432ab92d83c20b7325754ea6ec85a9a4b9bcdf84556d4bdee6f4ad7e77"
+    }
+  ]
+}

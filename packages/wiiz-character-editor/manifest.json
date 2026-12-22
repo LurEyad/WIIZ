@@ -1,0 +1,60 @@
+{
+  "id": "wiiz-character-editor",
+  "version": "0.42.0-ar.1",
+  "payload_sha256": "fcf49f6d260e33104ace66dbfd26a5f717206518ad99d0a016a6c8a22ba96000",
+  "payload_size": 5411378,
+  "installed_size": 12324018,
+  "file_count": 10,
+  "files": [
+    {
+      "archive_path": "plugins/modmee.asi",
+      "size": 245248,
+      "sha256": "19ebbb0f404ea5529ae33538b3e7fe348c62ebed0cbf6f99a91039e42fddebca"
+    },
+    {
+      "archive_path": "plugins/modmee_controls_default.txt",
+      "size": 7326,
+      "sha256": "a1579ed70c67e5baee254dc046c5c05cd14dcd8420faa6228e28212bd3c8d993"
+    },
+    {
+      "archive_path": "plugins/modmee_controls_default_072b3ff4.txt",
+      "size": 10562,
+      "sha256": "d4f5d4cfb39385a64a6f9520cd09581b66d984b063961add742f0a45b14701c6"
+    },
+    {
+      "archive_path": "plugins/modmee_core/additem-hosts.txt",
+      "size": 8277,
+      "sha256": "5c4fb378c32c10c70a557432be2c61e556891e0fee6eb414cc2b7df6880bc39d"
+    },
+    {
+      "archive_path": "plugins/modmee_core/character.bin",
+      "size": 2184192,
+      "sha256": "c48c75f8a2ee09adced576719ec33f3b24624b11e20feb14f76cc2c41b78f23e"
+    },
+    {
+      "archive_path": "plugins/modmee_core/modmee_core.dll",
+      "size": 8126464,
+      "sha256": "52cbae4959bbd108dbf59808357bc6771ad615c3d9dd00a88e697d9bb62f3f0e"
+    },
+    {
+      "archive_path": "plugins/modmee_core/modmee_garment.exe",
+      "size": 1605632,
+      "sha256": "2607bf61aa33849cfc3dde7bc9aaeda4a9138f2fba42f1245785ef225a70760c"
+    },
+    {
+      "archive_path": "plugins/modmee_language.ar.tsv",
+      "size": 24597,
+      "sha256": "1b929892d332c051ec91c2b1fbf3a9a98832b6ee9bb5ab0cd344fb039223e1ff"
+    },
+    {
+      "archive_path": "plugins/modmee_people.txt",
+      "size": 108392,
+      "sha256": "efe8b4930d722a292cdf2679b80816171af8a97bdcbf1f2fa62167a54209ddf1"
+    },
+    {
+      "archive_path": "plugins/modmee_src_shape.txt",
+      "size": 3328,
+      "sha256": "3234e51587520b2369a056e8af37c256d48f550eeaa107b70bcab7f3a0cb47b6"
+    }
+  ]
+}

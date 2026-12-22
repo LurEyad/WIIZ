@@ -1,0 +1,47 @@
+{
+  "id": "wiiz-localization",
+  "version": "0.9.0-ar.6",
+  "payload_sha256": "b516a38885a2d4a2491285766575a24e115d14fc772114802bb9d33d58d408d7",
+  "payload_size": 18690561,
+  "installed_size": 59431624,
+  "file_count": 7,
+  "string_count": 568800,
+  "dialogue_count": 246497,
+  "files": [
+    {
+      "archive_path": "ar_sections.bin",
+      "size": 568816,
+      "sha256": "88961e88060f97d5df922cfa4e4d3e37a5d41f16dc426c8e86c4acc45d0275b9"
+    },
+    {
+      "archive_path": "ar_strings_packed.bin",
+      "size": 55059695,
+      "sha256": "d6af2c0b76e1087b8efdb25527fcfe4d4bd747d59d1eb24f60761e2df6f6ddf3"
+    },
+    {
+      "archive_path": "fonts/ar_font_almarai.bin",
+      "size": 926819,
+      "sha256": "72f709b22a31092c84e06efc2faf2cb7263f9dc9e5a961eafa468d69431ee542"
+    },
+    {
+      "archive_path": "fonts/ar_font_cairo.bin",
+      "size": 926819,
+      "sha256": "030b59a2f0a56061e92f40af6a19edc60cb5cd69a09ba5ebf05dde5189d8bdbd"
+    },
+    {
+      "archive_path": "fonts/ar_font_tajawal.bin",
+      "size": 926819,
+      "sha256": "18cf25b3a22cd151c85eea1932777a1fdc2955d1782bfc46ea882546dba0b9b3"
+    },
+    {
+      "archive_path": "fonts/ar_font_thmanyah_sans.bin",
+      "size": 926819,
+      "sha256": "04092d4fd769c5978a8f44ddf5a322ef2cae3637d73f25d9b9963f53dfb3b6b1"
+    },
+    {
+      "archive_path": "tools/arabic_hook.rs",
+      "size": 95837,
+      "sha256": "e6e78bca238a48f402ec2a2397a182132e9bcde6ef0b9d561e40ec79cccc0dbc"
+    }
+  ]
+}

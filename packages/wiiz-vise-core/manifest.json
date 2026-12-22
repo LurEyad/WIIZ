@@ -1,0 +1,355 @@
+{
+  "id": "wiiz-vise-core",
+  "version": "0.9.7-ar.1",
+  "payload_sha256": "5d7fb7cb3acdc86c9e7b433d5a47e60aa8eeb1e62b16a01361ae7df7a0691247",
+  "payload_size": 4464408,
+  "installed_size": 10944180,
+  "file_count": 69,
+  "files": [
+    {
+      "archive_path": "ViceHook.dll",
+      "size": 645632,
+      "sha256": "2a8d9d238e3da2a074d01c17e3930d58f514fb9053d596813e0a2bae6be58f12"
+    },
+    {
+      "archive_path": "mods/ViseLoader.dll",
+      "size": 137216,
+      "sha256": "04ca0dee58e750b6d4812af2a9e2d4242a85f02e8af768a888b12dd1a01e8ae8"
+    },
+    {
+      "archive_path": "plugins/vise-luau.asi",
+      "size": 2183680,
+      "sha256": "3a6394d09dc5deb65711822cd38f249e146c47879b82d689959b73eee5506f6e"
+    },
+    {
+      "archive_path": "plugins/vise-textures.asi",
+      "size": 364032,
+      "sha256": "51ca75f8af214eed8cb6aec0d341e5e1faca08a1dd39ab0112503ca546b80faf"
+    },
+    {
+      "archive_path": "plugins/vise-vfs.asi",
+      "size": 573952,
+      "sha256": "ac7cb4a1170b564b922fe9d0ec7a910eafc1db81e2d14e47ead0b3aebebc8c3d"
+    },
+    {
+      "archive_path": "profiles/1.0.2.1.json",
+      "size": 16974,
+      "sha256": "4716aff968e8541f5920d983673c901961a6a1db96353110e928ff70d6bdfa22"
+    },
+    {
+      "archive_path": "profiles/natives.1.0.2.1.json",
+      "size": 910645,
+      "sha256": "2ae5631f14f1c71ba3309ec6371226841128af288c10c6068c3819b2e24e15fd"
+    },
+    {
+      "archive_path": "scripts/fonts/Almarai-Bold.ttf",
+      "size": 156672,
+      "sha256": "06401391b5b39fbcf2bc0c6a6e03faf992435e7b011183a1861737e913af8613"
+    },
+    {
+      "archive_path": "scripts/fonts/Almarai-Regular.ttf",
+      "size": 152824,
+      "sha256": "5b5cad33c8e5922083728d271cdcda91f96ba291f1307eccc4f4ef732dc19622"
+    },
+    {
+      "archive_path": "scripts/lib/anim_graph.luau",
+      "size": 69850,
+      "sha256": "f8c28071e4c7fe8dbe908dade318b593e05677a893fb9e79c0c809978b927a54"
+    },
+    {
+      "archive_path": "scripts/lib/anim_visualizer.luau",
+      "size": 70167,
+      "sha256": "b90d44ec1acdf8622d9ba7c040482724bb4f67475d1b52015f4812384a290c12"
+    },
+    {
+      "archive_path": "scripts/lib/audio.luau",
+      "size": 10628,
+      "sha256": "f351b23627d475b4c5c99ea81d5a657bca8e0a37219ceb5e96738bc77e4f466c"
+    },
+    {
+      "archive_path": "scripts/lib/body_prop.luau",
+      "size": 45058,
+      "sha256": "0664fcf0f0615b6ada62ec8cac4bdc9a50e46df4b4235a8f4fe0a84acbb94d7e"
+    },
+    {
+      "archive_path": "scripts/lib/debug_draw.luau",
+      "size": 21091,
+      "sha256": "af1dcc7ba1738a89eeb32b1f785e103c52bde20c81ef1e8283ca30cae9b8a870"
+    },
+    {
+      "archive_path": "scripts/lib/debug_inspect.luau",
+      "size": 12175,
+      "sha256": "0cc562261d47f68b33c23719fcf7613e55f9889b5118516f48790ebcbbe25f01"
+    },
+    {
+      "archive_path": "scripts/lib/entity_meta.luau",
+      "size": 22029,
+      "sha256": "f797632f31b2468516cc922d41701f0648328814678e58c2b10e0fba59dd52d2"
+    },
+    {
+      "archive_path": "scripts/lib/game_ui.luau",
+      "size": 86309,
+      "sha256": "4872cc3b3cc1cb414fcf9c06b5a89ff8a98559f49a2df7664a13400e236d114c"
+    },
+    {
+      "archive_path": "scripts/lib/game_ui_icons.luau",
+      "size": 5423,
+      "sha256": "6eace699238a8da25aca738eaab36a998d2b5f024c849d7616e28214037d995e"
+    },
+    {
+      "archive_path": "scripts/lib/game_ui_native.luau",
+      "size": 49935,
+      "sha256": "3007344686364731b67c3966e1c0e236a879fc4ac364176173d05637528f280f"
+    },
+    {
+      "archive_path": "scripts/lib/game_ui_sprites.luau",
+      "size": 1490,
+      "sha256": "646aa7871d672a5354eacfce10281f54c153a6ff360b2bf11c5007b4e91f11b7"
+    },
+    {
+      "archive_path": "scripts/lib/game_ui_styles.luau",
+      "size": 13871,
+      "sha256": "4233862ccaf4a42a82d977753c1389c788263da299c4440515e559e793e77ff7"
+    },
+    {
+      "archive_path": "scripts/lib/list_menu_helpers.luau",
+      "size": 20640,
+      "sha256": "59cb02bc06a6a458713a2aefecdaac407a0f26bff406444c8aea2270d8f05384"
+    },
+    {
+      "archive_path": "scripts/lib/math_helpers.luau",
+      "size": 4052,
+      "sha256": "239813125766c280fe10c0807bac421bf077cb1ec7a17bd0a47dd6ec2918d76e"
+    },
+    {
+      "archive_path": "scripts/lib/menu_bridge.luau",
+      "size": 19539,
+      "sha256": "a854fccabb4a783c89fd5c49f8991d8c85730ba713f8d76214e2f80d81579182"
+    },
+    {
+      "archive_path": "scripts/lib/mission_flow.luau",
+      "size": 29852,
+      "sha256": "b2f0eebacd1396d9f9763bc6bcbad705254208670a62dd29f62817e2b1660a7f"
+    },
+    {
+      "archive_path": "scripts/lib/npc_director.luau",
+      "size": 39674,
+      "sha256": "80f1e3c09d0907c517f8694c390981ed6e9dd0907bb92fdac0cd1691d6e6fcec"
+    },
+    {
+      "archive_path": "scripts/lib/phone_app.luau",
+      "size": 21692,
+      "sha256": "144adc8bb940afa8d61626a2f6f03d7ceb886a14f0b0d838f4e056b5556c20db"
+    },
+    {
+      "archive_path": "scripts/lib/phone_comms.luau",
+      "size": 62800,
+      "sha256": "0497067027ee4c7d2b4dc2fc7993c0adb337e96c074476b6d451d2a15794d3bc"
+    },
+    {
+      "archive_path": "scripts/lib/prompt_helpers.luau",
+      "size": 10968,
+      "sha256": "bb6247a693711e2aa153f1ae5de9bd00f8b13c6762b5c2a0a66b3439a3e3dd41"
+    },
+    {
+      "archive_path": "scripts/lib/prompt_hub.luau",
+      "size": 23072,
+      "sha256": "3c5a34bde4d0dcd1319359bd5e75bd07edf26a1b094405ee3634a977f6a2a539"
+    },
+    {
+      "archive_path": "scripts/lib/shop.luau",
+      "size": 13103,
+      "sha256": "2c0d05a2a8eb4d61d5ee310a2c1e87f61aec4acc5ad427a6d5095dfa6bef21fc"
+    },
+    {
+      "archive_path": "scripts/lib/social_feed.luau",
+      "size": 100080,
+      "sha256": "7be45c2cf254ce744164610f62eb67f909fb5ea7cbdbc301315e796a302dc6ed"
+    },
+    {
+      "archive_path": "scripts/lib/spawn_hooks.luau",
+      "size": 7645,
+      "sha256": "963daf3b72b7263f9a80e03e80f345b7e2381f3692fad7df4555faf08b6b394c"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit.luau",
+      "size": 27542,
+      "sha256": "5ea4133d67aa6427e3c9309983f0eae29a711769ecbb0125c58e7f6a26ee11f6"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_alert.luau",
+      "size": 4228,
+      "sha256": "454163a816bb45b9ed01991f2d8d242e3a4f41858f13598b25b9cce0e942dfe1"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_atlas.png",
+      "size": 158787,
+      "sha256": "c1c1f55a50e4828dbdf0393c7a81bbccd341802026bb9ded97f8b74074864d3b"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_cards.luau",
+      "size": 12726,
+      "sha256": "fd5333e28ac0b539fe5b08feaa0d7c40218cd0389e64a1a0a42d39fdf030e300"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_draw.luau",
+      "size": 47018,
+      "sha256": "648ba9fff0e5b60afe22d6ded1e5507735bb4dfb8ff8ecc1663fc854459e031e"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_extras.luau",
+      "size": 16048,
+      "sha256": "ac28920cd5c6f71377864fb6b0bcd9eb1d344f50ef966cfb4e8a2f18ad513ef2"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_font.luau",
+      "size": 34980,
+      "sha256": "9fff5a08e7a84949ff05ff105773b39c500fdec5daa230e61e4098dce78d7d8e"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_game.luau",
+      "size": 8406,
+      "sha256": "8585dac043592a5d3d0201d0a6d8ccedd034c9a3683ea73c1fa37394e841ebd1"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_input.luau",
+      "size": 10051,
+      "sha256": "06576af8be7f9e50c95da0f04367ec23f9093c2f6300e8f2f3e88c5de386f755"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_look.luau",
+      "size": 20490,
+      "sha256": "ecabe23b287ef10037e080f946ba8e04373ab7b335333cafb3ab539fffe351c1"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_page.luau",
+      "size": 11611,
+      "sha256": "45022ea87bbbd810d6d7c51d68eb67f23e818f003e9418d883cedf2acad19c13"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_parts.luau",
+      "size": 25839,
+      "sha256": "6dd2b04a4565f6014efdc4eb22529ae0cf0883370c33a83e7248013752206547"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_pause.luau",
+      "size": 17925,
+      "sha256": "a2f6ca6efff3fb4b1e703d073f14ead75d09f445d021e8e320357eb4b6357e66"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_pieces.luau",
+      "size": 26157,
+      "sha256": "eaaef2f7d76c506abef7a5bd9c80debce2e5c39754eaf7aa48de5033429bec9c"
+    },
+    {
+      "archive_path": "scripts/lib/ui_kit_world.luau",
+      "size": 5606,
+      "sha256": "3ecf04ce8bb089f3a8f20a8036eaa2eefd22df4871fb64bb686f38327c77f3f2"
+    },
+    {
+      "archive_path": "scripts/lib/vehicle_helpers.luau",
+      "size": 13976,
+      "sha256": "2e4554aa0926e9b093adb3ea53d32c72cb7055ec24d421c6039d996f7259bcb0"
+    },
+    {
+      "archive_path": "scripts/lib/vise_helpers.luau",
+      "size": 72027,
+      "sha256": "cc7b6867b868be6ffa95574fbf4b798a424bf5d7bffdde2e912c092bbee1974d"
+    },
+    {
+      "archive_path": "scripts/lib/vise_test.luau",
+      "size": 19469,
+      "sha256": "91de7d19af7d9de1abcf29094b6ff3f7815b0c1cf9ae3cd53119f7f02a24b09b"
+    },
+    {
+      "archive_path": "scripts/lib/wardrobe_shop.luau",
+      "size": 62286,
+      "sha256": "fda5b3d93a11458a21d0aec157a7226b6e23ec9b8236558c30dec74277ea3314"
+    },
+    {
+      "archive_path": "scripts/lib/wiiz_arabic.luau",
+      "size": 18525,
+      "sha256": "13740e79ff20ebc2ba71030ed507ee02257ef5732baec4c6e246cd56cb6dc105"
+    },
+    {
+      "archive_path": "scripts/lib/wiiz_folder_cfg.luau",
+      "size": 183,
+      "sha256": "7c17a0edc362601e13ebf7458eba7e1278a4a15982fc9f93a1f9b997e66c8840"
+    },
+    {
+      "archive_path": "scripts/lib/wiiz_phone_font.luau",
+      "size": 29126,
+      "sha256": "62b54eae89b527f49f77bac329a03e41f61b8649dad704accca8de07b7070bb9"
+    },
+    {
+      "archive_path": "scripts/lib/world_helpers.luau",
+      "size": 18420,
+      "sha256": "3eea6b05c2c9ec5d29ef1941827db2155c390348763ec98421b7ca12aafd05b0"
+    },
+    {
+      "archive_path": "scripts/lib/world_nav.luau",
+      "size": 30445,
+      "sha256": "a7e7075fd8336247d4641c68193cf57a5c383097054464a1aa2b0502555a93bb"
+    },
+    {
+      "archive_path": "scripts/wiiz_ar_phone_atlas.png",
+      "size": 52186,
+      "sha256": "0731ef89d61fce62f93b6b71d512e7c52d37d0d76bf7e52670562e7d3ad47ff7"
+    },
+    {
+      "archive_path": "scripts/wiiz_folder_icon.png",
+      "size": 23168,
+      "sha256": "5412c68c57b68026a5a89fce37db61265d2f9d294f9b803e9f3d5ed1800fdf4b"
+    },
+    {
+      "archive_path": "scripts/wiiz_hud_renderer.luau",
+      "size": 34332,
+      "sha256": "86574fe13623732bad3ff5d38c2eb133fd21a76dc63724ee8b1ab1681faeaf86"
+    },
+    {
+      "archive_path": "scripts/wiiz_icons/contractor.png",
+      "size": 20658,
+      "sha256": "7354e5ae024f59482bb486139d88eadeb4dd108c48c29b2bcee172bf08aa53b4"
+    },
+    {
+      "archive_path": "scripts/wiiz_icons/hustling.png",
+      "size": 12465,
+      "sha256": "195346ea779559f7554eb8fb9b289959d8359452ebb89bac9cf3d0c8e1adb3ac"
+    },
+    {
+      "archive_path": "scripts/wiiz_icons/pandakea.png",
+      "size": 8286,
+      "sha256": "628837dbcded5f095a707e5750aa15a264151e8826bb712ff579a3d3e3404cb7"
+    },
+    {
+      "archive_path": "scripts/wiiz_icons/pandamart.png",
+      "size": 4906,
+      "sha256": "7627e856fd17765bdbdf4754c95ae20ff0ba32d913a169a01df726db341fead5"
+    },
+    {
+      "archive_path": "scripts/wiiz_icons/rent.png",
+      "size": 11085,
+      "sha256": "0e887953c7dad6ee306fe6aa97e47f93af70994207dd49d80376c00ed762f967"
+    },
+    {
+      "archive_path": "scripts/wiiz_phone_folder.luau",
+      "size": 26660,
+      "sha256": "c40c7fbe45595a048b8ecbbce0acf478c1e45b6edd5b30cef1a12a97253ab2cf"
+    },
+    {
+      "archive_path": "scripts/wiiz_ps_icons.png",
+      "size": 26001,
+      "sha256": "43a53ee9e37f50212b1a5fcdb4f955e8b1a475c51200e5f861db590d1a0aa4ae"
+    },
+    {
+      "archive_path": "vise_core.dll",
+      "size": 3980800,
+      "sha256": "db3e5c593e59865d51eb7619873fc8bd6bfc9089377f1534d3e2aa052b435c0e"
+    },
+    {
+      "archive_path": "xinput1_4.dll",
+      "size": 148992,
+      "sha256": "bd1106b3ab66c4a902d23bd49e8696b08c7a7633d85d8511d309f87137323d6d"
+    }
+  ]
+}
