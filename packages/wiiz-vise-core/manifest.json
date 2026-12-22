@@ -1,9 +1,9 @@
 {
   "id": "wiiz-vise-core",
-  "version": "0.9.7-ar.1",
-  "payload_sha256": "5d7fb7cb3acdc86c9e7b433d5a47e60aa8eeb1e62b16a01361ae7df7a0691247",
-  "payload_size": 4464408,
-  "installed_size": 10944180,
+  "version": "0.9.7-ar.2",
+  "payload_sha256": "bf8f265d6eff46b50ed651f0607e2fe7589fd2936ed6247f92c3667100354fe5",
+  "payload_size": 4464640,
+  "installed_size": 10945052,
   "file_count": 69,
   "files": [
     {
@@ -303,8 +303,8 @@
     },
     {
       "archive_path": "scripts/wiiz_hud_renderer.luau",
-      "size": 34332,
-      "sha256": "86574fe13623732bad3ff5d38c2eb133fd21a76dc63724ee8b1ab1681faeaf86"
+      "size": 35204,
+      "sha256": "795aa4e25e3f6cf57ff8b5ca6544026b6e643f5071ae58802de6e5593834c96c"
     },
     {
       "archive_path": "scripts/wiiz_icons/contractor.png",

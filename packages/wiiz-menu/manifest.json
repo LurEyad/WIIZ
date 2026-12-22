@@ -1,8 +1,8 @@
 {
   "id": "wiiz-menu",
-  "version": "0.14.5-alpha.1",
-  "payload_sha256": "a3df4efb1fd14842e51e8ab0ef20ae3df04831017c0ae29e29721a75c060fab0",
-  "payload_size": 8004728,
+  "version": "0.14.5-alpha.2",
+  "payload_sha256": "d2394badbbf5f93424c022d832b3fe8dce8cb4dc53a787eaa2673880c59d2fd7",
+  "payload_size": 8004455,
   "installed_size": 20129527,
   "file_count": 231,
   "files": [
@@ -19,7 +19,7 @@
     {
       "archive_path": "mods/WiizMenu.asi",
       "size": 8180224,
-      "sha256": "3bf2114d072cb0f6ca19b7df965888dee428a705c790987e5bc8f32f3d9f8d89"
+      "sha256": "f67dbea19eea779a56bd0ffeb6a2bc77dbf92fc89e02e22b031a5a424a7fb854"
     },
     {
       "archive_path": "mods/WiizMenu/items.txt",

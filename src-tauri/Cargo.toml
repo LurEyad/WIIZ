@@ -1,6 +1,6 @@
 [package]
 name = "wiiz"
-version = "0.1.0"
+version = "0.1.1"
 description = "Wiiz — GTA VI Mod Manager"
 edition = "2021"
 publish = false

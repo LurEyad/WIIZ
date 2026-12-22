@@ -65,7 +65,8 @@ $Catalog = [ordered]@{
 }
 
 $CatalogPath = Join-Path $Stage "catalog.json"
-$Catalog | ConvertTo-Json -Depth 5 | Set-Content -Path $CatalogPath -Encoding UTF8
+$CatalogJson = ($Catalog | ConvertTo-Json -Depth 5) + "`n"
+[System.IO.File]::WriteAllText($CatalogPath, $CatalogJson, (New-Object System.Text.UTF8Encoding($false)))
 
 Write-Host "  [ASSET] Wiiz.exe      ($([math]::Round($ExeFile.Length / 1MB, 1)) MB)" -ForegroundColor Green
 Write-Host "  [ASSET] catalog.json  (auto-update manifest)" -ForegroundColor Green

@@ -1,9 +1,9 @@
 {
   "id": "wiiz-hustling",
-  "version": "1.7.1-ar.11",
-  "payload_sha256": "5c94183135dd225f8171f2359c4e0c66d81cae7d9906688215459617a58ba1b2",
-  "payload_size": 1901773,
-  "installed_size": 3683360,
+  "version": "1.7.1-ar.12",
+  "payload_sha256": "819f2058037dc2b8f8866259d42c842464a77813fdcbba4de1fa3b6923ecbaaa",
+  "payload_size": 1902050,
+  "installed_size": 3683545,
   "file_count": 60,
   "files": [
     {
@@ -13,8 +13,8 @@
     },
     {
       "archive_path": "scripts/drug_cook.luau",
-      "size": 176853,
-      "sha256": "780ed114c44f57df96afc0a74a1eda996515cf93bb51a0f8cfa4e4c7ef9d3899"
+      "size": 176877,
+      "sha256": "c1c82f5a804bae239117ad4e7d5e63a3f237e2056b1b6681d64023a82e15a1d0"
     },
     {
       "archive_path": "scripts/drug_dealer.luau",
@@ -23,8 +23,8 @@
     },
     {
       "archive_path": "scripts/drug_dropoff.luau",
-      "size": 77202,
-      "sha256": "fac96a15b817a49dc2da21eaeb7e52f19aab65b7f0b00cea42b1c9f4480f2652"
+      "size": 77223,
+      "sha256": "a493572eb3ca01d461a5e462fe4f1f1d472101463307670047dedab5cece5f08"
     },
     {
       "archive_path": "scripts/drug_grow.luau",
@@ -88,8 +88,8 @@
     },
     {
       "archive_path": "scripts/drug_menu.luau",
-      "size": 91795,
-      "sha256": "710824e18cf55b1e358a460534b79555025f01c14fe75c5f9d22af5627108ecc"
+      "size": 91437,
+      "sha256": "783e3035de94d8f9939072e1ffe5c7adfebc7a6ac0c430197fb49592d5668191"
     },
     {
       "archive_path": "scripts/drug_orders.luau",
@@ -158,8 +158,8 @@
     },
     {
       "archive_path": "scripts/drug_ui.luau",
-      "size": 129549,
-      "sha256": "bde1fe1b1f677f9dfedffa3173fd1451446c069bf1c4a37c7f65f75ae1287b27"
+      "size": 130197,
+      "sha256": "f0160911b69037792c24b00bd6a89de9ded7f695aefd8f6e9c3ac5925e8d2558"
     },
     {
       "archive_path": "scripts/drug_wallpaper.png",
@@ -303,8 +303,8 @@
     },
     {
       "archive_path": "scripts/lib/wiiz_hustling_i18n.luau",
-      "size": 212350,
-      "sha256": "0107987a284c4c5a7136ee44cd672548159133f8e82d7d2141e37d19b8b16884"
+      "size": 212200,
+      "sha256": "f5ae08a0c31060cb21fce35d5dbcbd77a6adf5d4cf2811271bf58048e60e471f"
     }
   ]
 }
