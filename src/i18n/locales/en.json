@@ -42,7 +42,7 @@
     "fileCount": "{{count}} files",
     "installingProgress": "Installing files and verifying SHA-256…",
     "comingSoon": "Coming soon",
-    "collectionPending": "This collection is being assembled. Install files are not included yet; installation will appear after its components are packaged and compatibility is checked.",
+    "collectionPending": "This mod is currently under review and will be available in an upcoming update.",
     "selectPortFirst": "Select port folder first",
     "status": {
       "installed": "Installed",

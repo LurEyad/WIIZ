@@ -76,7 +76,7 @@ export const MODS: ModDefinition[] = [
     artwork: "/mod-art/dlss5.webp",
     artPosition: "50% 48%",
     heroArtPosition: "50% 46%",
-    bundled: true,
+    bundled: false,
     customizable: true,
     accent: "emerald",
     stats: [
@@ -112,7 +112,7 @@ export const MODS: ModDefinition[] = [
     artwork: "/mod-art/cars.webp",
     artPosition: "42% 58%",
     heroArtPosition: "42% 55%",
-    bundled: true,
+    bundled: false,
     customizable: true,
     accent: "violet",
     stats: [
@@ -300,7 +300,7 @@ export const MODS: ModDefinition[] = [
     artwork: "/mod-art/police.webp",
     artPosition: "46% 45%",
     heroArtPosition: "46% 45%",
-    bundled: true,
+    bundled: false,
     customizable: true,
     accent: "sky",
     stats: [

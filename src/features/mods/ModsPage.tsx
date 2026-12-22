@@ -289,8 +289,10 @@ export function ModsPage() {
     return st === "installed" || st === "update_available" || st === "broken";
   };
 
-  const installedMods = MODS.filter(isModInstalled);
-  const notInstalledMods = MODS.filter((m) => !isModInstalled(m));
+  const availableMods = MODS.filter((m) => m.bundled);
+  const comingSoonMods = MODS.filter((m) => !m.bundled);
+  const installedMods = availableMods.filter(isModInstalled);
+  const notInstalledMods = availableMods.filter((m) => !isModInstalled(m));
 
   const renderLibraryItem = (mod: ModDefinition, installedGroup: boolean) => {
     const active = mod.id === selected.id;
@@ -350,7 +352,11 @@ export function ModsPage() {
               {l(mod.name)}
             </span>
 
-            {st === "update_available" ? (
+            {st === "soon" ? (
+              <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[9.5px] font-bold text-fg-muted">
+                {t("mods.comingSoon")}
+              </span>
+            ) : st === "update_available" ? (
               <span className="shrink-0 rounded-full bg-accent/18 px-1.5 py-0.5 text-[9.5px] font-extrabold text-accent">
                 {isAr ? "تحديث" : "Update"}
               </span>
@@ -410,7 +416,7 @@ export function ModsPage() {
             </span>
           </div>
           <span className="rounded-full border border-line/80 bg-raised px-2.5 py-0.5 text-[11px] font-bold text-fg-soft">
-            {t("mods.installedSummary", { installed: installedMods.length, total: MODS.length })}
+            {t("mods.installedSummary", { installed: installedMods.length, total: availableMods.length })}
           </span>
         </div>
 
@@ -441,6 +447,26 @@ export function ModsPage() {
               </div>
               <div className="flex flex-col gap-0.5">
                 {notInstalledMods.map((mod) => renderLibraryItem(mod, false))}
+              </div>
+            </div>
+          )}
+
+          {comingSoonMods.length > 0 && (
+            <div
+              className={cn(
+                (installedMods.length > 0 || notInstalledMods.length > 0) &&
+                  "mt-2.5 border-t border-line/60 pt-2.5",
+              )}
+            >
+              <div className="mb-1 flex items-center justify-between px-2">
+                <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-fg-muted rtl:tracking-normal">
+                  <StatusDot tone="idle" />
+                  {t("mods.comingSoon")}
+                </span>
+                <span className="text-[10.5px] font-bold text-fg-muted">{comingSoonMods.length}</span>
+              </div>
+              <div className="flex flex-col gap-0.5 opacity-85">
+                {comingSoonMods.map((mod) => renderLibraryItem(mod, false))}
               </div>
             </div>
           )}
@@ -507,7 +533,7 @@ export function ModsPage() {
                   {t(`mods.status.${currentStatus}`)}
                 </span>
 
-                {meta && !isGitc && (
+                {meta && selected.bundled && !isGitc && (
                   <span
                     dir="ltr"
                     className="rounded-full border border-white/10 bg-black/45 px-2.5 py-1 text-[11px] font-bold text-fg-soft backdrop-blur-md"
@@ -516,7 +542,7 @@ export function ModsPage() {
                   </span>
                 )}
 
-                {isGitc && gitcExactSize !== null && gitcExactSize > 0 && (
+                {isGitc && selected.bundled && gitcExactSize !== null && gitcExactSize > 0 && (
                   <span
                     dir="ltr"
                     className="rounded-full border border-white/10 bg-black/45 px-2.5 py-1 text-[11px] font-bold text-fg-soft backdrop-blur-md"
@@ -599,9 +625,10 @@ export function ModsPage() {
               {/* Clean, Focused Action Bar */}
               <div className="flex flex-wrap items-center gap-2.5">
                 {!selected.bundled ? (
-                  <p className="rounded-xl border border-line bg-black/50 px-3.5 py-2 text-[12px] font-semibold text-fg-soft">
-                    {t("mods.collectionPending")}
-                  </p>
+                  <div className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-black/55 px-4 py-2.5 text-[12.5px] font-bold text-fg-soft backdrop-blur-md">
+                    <Sparkles size={14} className="shrink-0 text-accent" />
+                    <span>{t("mods.collectionPending")}</span>
+                  </div>
                 ) : !port?.valid ? (
                   <>
                     <Button
@@ -725,8 +752,8 @@ export function ModsPage() {
             </div>
           </section>
 
-          {/* 2. Frame Generation GPU Requirements Card (when selected) */}
-          {isGitc && <GitcRequirementsCard />}
+          {/* 2. Frame Generation GPU Requirements Card (only when enabled) */}
+          {isGitc && selected.bundled && <GitcRequirementsCard />}
 
           {/* 3. Clean 2-Card Bento Details Grid */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
