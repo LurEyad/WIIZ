@@ -1,31 +1,31 @@
 {
   "id": "wiiz-police",
-  "version": "0.7.0-ar.2",
-  "payload_sha256": "3dd685d3c66cf313c4f90e3908d021363d7dfbbccfd1cb9de0edda394d6ec679",
-  "payload_size": 66271375,
-  "installed_size": 76840894,
+  "version": "0.8.1-ar.1",
+  "payload_sha256": "8c4ab975bd792565fb1e6623ed19eae7740ebf772f2232836386354ada2d8261",
+  "payload_size": 66541598,
+  "installed_size": 77376358,
   "file_count": 7,
   "string_count": 1602,
   "files": [
     {
       "archive_path": "mods/WiizPolice.dll",
-      "size": 75057152,
-      "sha256": "949cf869602d4cc7fcaad72590216dbc823c2f42d0b26dd9730d035b9974d4c2"
+      "size": 75518464,
+      "sha256": "341c0da385b0cd919d4cf42c85e709853e2ea6ef92608fd7049eb621d3b4e35b"
     },
     {
       "archive_path": "mods/WiizPolice/WiizPolice-station.ini",
-      "size": 1285,
-      "sha256": "d515110624253ee357273c6b856ac5a24dbaa0c8d74db3238d8a7c9ebc318a28"
+      "size": 1466,
+      "sha256": "ac52b84ece62dcb38fd70c28dce84f949ca8bd3816e0b48367a24b03b6cef08b"
     },
     {
       "archive_path": "mods/WiizPolice/WiizPolice-streets.ini",
-      "size": 27072,
-      "sha256": "bc4f305f0f1d3f02dc754008de7cb0aa78f4c11ff739056f7e3a8734ebf170a5"
+      "size": 39914,
+      "sha256": "590a7ce85f84c055d7223d290f3fa7b1e347a6ff2ce5ad6cbb6b302c82932393"
     },
     {
       "archive_path": "mods/WiizPolice/WiizPoliceHud.renderer",
-      "size": 1306624,
-      "sha256": "b51f44cf2d0fad25bd2f54b765096b8848329dfdbf7c136a142a92aaa3e5c3c4"
+      "size": 1345536,
+      "sha256": "ee879f08e9aa20afd053b7c3112b2e884cbfc1fa32fa55fc721513359bc04b41"
     },
     {
       "archive_path": "mods/WiizPolice/fonts/Almarai-Bold.ttf",
@@ -39,8 +39,8 @@
     },
     {
       "archive_path": "mods/WiizPolice/locales/ar-SA.ini",
-      "size": 139265,
-      "sha256": "e66dc0166ca9a5607d48692dbe2f62b062092495f5b171bce637d44db1f9bb08"
+      "size": 161482,
+      "sha256": "0b7d09763822d4694b958a024b6dc63b5d47d1439da4b57ccdb6d6e1308460db"
     }
   ]
 }

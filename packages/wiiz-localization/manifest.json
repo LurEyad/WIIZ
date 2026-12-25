@@ -1,9 +1,9 @@
 {
   "id": "wiiz-localization",
-  "version": "0.9.0-ar.6",
-  "payload_sha256": "b516a38885a2d4a2491285766575a24e115d14fc772114802bb9d33d58d408d7",
-  "payload_size": 18690561,
-  "installed_size": 59431624,
+  "version": "0.9.0-ar.12",
+  "payload_sha256": "318098bbca0ff7bdac54a4381598f6551e69a4ad751be69c95a7f27d0cdc8171",
+  "payload_size": 18774261,
+  "installed_size": 59517081,
   "file_count": 7,
   "string_count": 568800,
   "dialogue_count": 246497,
@@ -11,12 +11,12 @@
     {
       "archive_path": "ar_sections.bin",
       "size": 568816,
-      "sha256": "88961e88060f97d5df922cfa4e4d3e37a5d41f16dc426c8e86c4acc45d0275b9"
+      "sha256": "46c28f30d551dce0270f5469ba76188506d0988e7257c7beaa4268326262db53"
     },
     {
       "archive_path": "ar_strings_packed.bin",
-      "size": 55059695,
-      "sha256": "d6af2c0b76e1087b8efdb25527fcfe4d4bd747d59d1eb24f60761e2df6f6ddf3"
+      "size": 55145152,
+      "sha256": "2621a96424a874ea96d7411182dfcc3ecdb0ba3c94a2246ec6a474b6eef04182"
     },
     {
       "archive_path": "fonts/ar_font_almarai.bin",

@@ -536,18 +536,26 @@ return {{\n\
 }
 
 pub fn apply_pandamart_cfg(port: &PortInfo, cfg: &PandaMartConfig) -> Result<(), String> {
-    let mods_dir = Path::new(&port.mods_dir);
-    let lang_dir = mods_dir.join("lang");
-    fs::create_dir_all(&lang_dir).map_err(|e| format!("Failed to create mods/lang: {e}"))?;
-    let ini_path = mods_dir.join("phonemod.ini");
+    let plugins_dir = vise_root_for(port).join("plugins");
+    let lang_dir = plugins_dir.join("lang");
+    fs::create_dir_all(&lang_dir).map_err(|e| format!("Failed to create plugins/lang: {e}"))?;
+    let ini_path = plugins_dir.join("phonemod.ini");
     fs::write(
         &ini_path,
-        "# Managed by Wiiz Launcher (PandaMart v7)\nLARP_PANDAMART_LANG=en-US\n",
+        "# Managed by Wiiz Launcher (Haraj & IKEA v8)\nLARP_PANDAMART_LANG=en-US\n",
     )
-    .map_err(|e| format!("Failed to write phonemod.ini: {e}"))?;
-    // Remove legacy PandaMart DLL versions so only one PandaMart DLL is ever loaded.
-    for old_dll in ["phonemod-v6.5.dll", "phonemod-v6.6.dll", "phonemod-v6.7.dll"] {
-        let p = mods_dir.join(old_dll);
+    .map_err(|e| format!("Failed to write plugins/phonemod.ini: {e}"))?;
+    // Remove legacy DLL versions from mods/ so only the v8 plugin in plugins/phonemod.asi is ever loaded.
+    // Never touch mods/phonemod-saves (v8 reads existing saves there automatically).
+    let mods_dir = Path::new(&port.mods_dir);
+    for old_file in [
+        "phonemod-v6.5.dll",
+        "phonemod-v6.6.dll",
+        "phonemod-v6.7.dll",
+        "phonemod-v7.dll",
+        "phonemod.ini",
+    ] {
+        let p = mods_dir.join(old_file);
         if p.is_file() {
             let _ = fs::remove_file(&p);
         }
@@ -561,7 +569,7 @@ pub fn apply_pandamart_cfg(port: &PortInfo, cfg: &PandaMartConfig) -> Result<(),
         }
     } else if ar_tpl.is_file() {
         fs::copy(&ar_tpl, &active_tsv)
-            .map_err(|e| format!("Failed to enable PandaMart Arabic catalog: {e}"))?;
+            .map_err(|e| format!("Failed to enable Haraj Arabic catalog: {e}"))?;
     }
     Ok(())
 }
@@ -610,6 +618,8 @@ pub fn save_pandamart_settings(
 
 fn is_mutable_config_file(archive_path: &str) -> bool {
     archive_path.ends_with("_cfg.luau")
+        || archive_path.eq_ignore_ascii_case("plugins/phonemod.ini")
+        || archive_path.eq_ignore_ascii_case("plugins/lang/en-US.tsv")
         || archive_path.eq_ignore_ascii_case("mods/phonemod.ini")
         || archive_path.eq_ignore_ascii_case("mods/lang/en-US.tsv")
         || archive_path.eq_ignore_ascii_case("plugins/modmee.ini")
@@ -1617,8 +1627,8 @@ mod tests {
         assert!(tmp_root.join("scripts/wiiz_ar_phone_atlas.png").is_file());
         assert!(tmp_root.join("scripts/wiiz_phone_folder.luau").is_file());
         assert!(tmp_root.join("scripts/wiiz_folder_icon.png").is_file());
-        assert!(mods_dir.join("phonemod-v7.dll").is_file());
-        assert!(mods_dir.join("lang/en-US.tsv").is_file());
+        assert!(tmp_root.join("plugins/phonemod.asi").is_file());
+        assert!(tmp_root.join("plugins/lang/en-US.tsv").is_file());
 
         // Phone folder config must be enabled with all 4 mods active
         let folder_cfg = fs::read_to_string(tmp_root.join("scripts/lib/wiiz_folder_cfg.luau")).unwrap();
@@ -1663,12 +1673,12 @@ mod tests {
 
         // PandaMart EN removes en-US.tsv, AR restores it from wiiz_ar.tsv
         apply_pandamart_cfg(&port, &PandaMartConfig { language: "en".to_string() }).unwrap();
-        assert!(!mods_dir.join("lang/en-US.tsv").exists());
+        assert!(!tmp_root.join("plugins/lang/en-US.tsv").exists());
         assert_eq!(inspect_vise_mod_status(&port, PANDAMART_MOD_ID).unwrap().status, "installed");
         assert!(verify_vise_mod(&port, PANDAMART_MOD_ID).unwrap().intact);
 
         apply_pandamart_cfg(&port, &PandaMartConfig { language: "ar".to_string() }).unwrap();
-        assert!(mods_dir.join("lang/en-US.tsv").is_file());
+        assert!(tmp_root.join("plugins/lang/en-US.tsv").is_file());
 
         // All 4 still report installed & intact after config edits
         for &mid in VISE_GAMEPLAY_MOD_IDS {
@@ -1712,8 +1722,8 @@ mod tests {
         assert!(!tmp_root.join("plugins/modmee_language.ar.tsv").exists());
         assert!(!tmp_root.join("scripts/wiiz_phone_folder.luau").exists());
         assert!(!mods_dir.join("ViseLoader.dll").exists());
-        assert!(!mods_dir.join("phonemod-v7.dll").exists());
-        assert!(!mods_dir.join("lang/en-US.tsv").exists());
+        assert!(!tmp_root.join("plugins/phonemod.asi").exists());
+        assert!(!tmp_root.join("plugins/lang/en-US.tsv").exists());
         assert_eq!(fs::read(tmp_root.join("xinput1_4.dll")).unwrap(), orig_xinput);
 
         let _ = fs::remove_dir_all(&tmp_root);

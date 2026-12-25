@@ -1,20 +1,20 @@
 {
   "id": "wiiz-character-editor",
-  "version": "0.42.0-ar.1",
-  "payload_sha256": "fcf49f6d260e33104ace66dbfd26a5f717206518ad99d0a016a6c8a22ba96000",
-  "payload_size": 5411378,
-  "installed_size": 12324018,
-  "file_count": 10,
+  "version": "0.42.9-ar.1",
+  "payload_sha256": "96a19daad02ed7686ba9cc032ec19c5e07c142fe19a2fe8c0b45d8e4ccf8eed2",
+  "payload_size": 5337511,
+  "installed_size": 12194005,
+  "file_count": 9,
   "files": [
     {
       "archive_path": "plugins/modmee.asi",
-      "size": 245248,
-      "sha256": "19ebbb0f404ea5529ae33538b3e7fe348c62ebed0cbf6f99a91039e42fddebca"
+      "size": 342016,
+      "sha256": "8373b1009c45fd4ea7f8243242f7d06a166e23e9ee50dce462c14001c8e35c71"
     },
     {
       "archive_path": "plugins/modmee_controls_default.txt",
-      "size": 7326,
-      "sha256": "a1579ed70c67e5baee254dc046c5c05cd14dcd8420faa6228e28212bd3c8d993"
+      "size": 7553,
+      "sha256": "41f88fb0425893fa7c8156a060cbcb3a86605ac12991b936fbe221006145bb44"
     },
     {
       "archive_path": "plugins/modmee_controls_default_072b3ff4.txt",
@@ -27,24 +27,19 @@
       "sha256": "5c4fb378c32c10c70a557432be2c61e556891e0fee6eb414cc2b7df6880bc39d"
     },
     {
-      "archive_path": "plugins/modmee_core/character.bin",
-      "size": 2184192,
-      "sha256": "c48c75f8a2ee09adced576719ec33f3b24624b11e20feb14f76cc2c41b78f23e"
-    },
-    {
       "archive_path": "plugins/modmee_core/modmee_core.dll",
-      "size": 8126464,
-      "sha256": "52cbae4959bbd108dbf59808357bc6771ad615c3d9dd00a88e697d9bb62f3f0e"
+      "size": 9683968,
+      "sha256": "fb2674f3d4fc987469fe3dbe35a02d4d783296f51db277eb3f6036ca3759ce4c"
     },
     {
       "archive_path": "plugins/modmee_core/modmee_garment.exe",
-      "size": 1605632,
-      "sha256": "2607bf61aa33849cfc3dde7bc9aaeda4a9138f2fba42f1245785ef225a70760c"
+      "size": 2000896,
+      "sha256": "ab9902915de700d88d2c2eba7092b532b719abe42b675798460482af32845004"
     },
     {
       "archive_path": "plugins/modmee_language.ar.tsv",
-      "size": 24597,
-      "sha256": "1b929892d332c051ec91c2b1fbf3a9a98832b6ee9bb5ab0cd344fb039223e1ff"
+      "size": 29013,
+      "sha256": "af4fa7e1376ea9521ee9685689f57d3704ae5f29468dd3e4ed0f5f9031326b6c"
     },
     {
       "archive_path": "plugins/modmee_people.txt",

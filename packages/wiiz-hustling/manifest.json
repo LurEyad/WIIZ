@@ -1,9 +1,9 @@
 {
   "id": "wiiz-hustling",
-  "version": "1.7.1-ar.12",
-  "payload_sha256": "819f2058037dc2b8f8866259d42c842464a77813fdcbba4de1fa3b6923ecbaaa",
-  "payload_size": 1902050,
-  "installed_size": 3683545,
+  "version": "1.7.1-ar.17",
+  "payload_sha256": "103b8f4eee8bc5cdc7582d6aa304b333850f2c7559cfedf5502f8b0c9ed00635",
+  "payload_size": 1933345,
+  "installed_size": 3715541,
   "file_count": 60,
   "files": [
     {
@@ -13,8 +13,8 @@
     },
     {
       "archive_path": "scripts/drug_cook.luau",
-      "size": 176877,
-      "sha256": "c1c82f5a804bae239117ad4e7d5e63a3f237e2056b1b6681d64023a82e15a1d0"
+      "size": 176884,
+      "sha256": "af590d52c32dd6e7ecbc831efe05edd02f1b37bec3d662299cbd87606a96b422"
     },
     {
       "archive_path": "scripts/drug_dealer.luau",
@@ -28,8 +28,8 @@
     },
     {
       "archive_path": "scripts/drug_grow.luau",
-      "size": 46275,
-      "sha256": "c51cb8f1f81f46a6e4762b5becd0cc5042a0656a18f0c70fe9cdedfcf6094f3c"
+      "size": 46282,
+      "sha256": "97b4563022fe075fce45db44a4abc5a34e4231a4e6f0ca89d66549b491ef8046"
     },
     {
       "archive_path": "scripts/drug_gui/items_atlas.png",
@@ -103,8 +103,8 @@
     },
     {
       "archive_path": "scripts/drug_plug.luau",
-      "size": 115936,
-      "sha256": "0533b6cc27f654ff053139850a0d1170c87bca9121c6752d5a054b4e30436742"
+      "size": 116279,
+      "sha256": "a4848a98de32e5bcae84486ba3c2ed75027de7fca05e7608d0e2ce3f709948d6"
     },
     {
       "archive_path": "scripts/drug_plug_contact.png",
@@ -143,13 +143,13 @@
     },
     {
       "archive_path": "scripts/drug_tile.png",
-      "size": 6713,
-      "sha256": "1fd74443be68e5cf32ee85289875feeb4c8940eca1e4d8a093ddf8e09ca2578e"
+      "size": 23956,
+      "sha256": "dd55c86098e23c154da27b91d0e153ee59fffd9845d209a735ff44dd7f939554"
     },
     {
       "archive_path": "scripts/drug_tile_round.png",
-      "size": 11612,
-      "sha256": "03eb23cfadc836a4d88966962012a3b27cef8baa9673920b5cdfa86517a16ac9"
+      "size": 24889,
+      "sha256": "1a9e16223cd29fc5f078680a4ecc4cf43392cf2e8bd9e74ef22021b5577a861b"
     },
     {
       "archive_path": "scripts/drug_trap.luau",
@@ -158,8 +158,8 @@
     },
     {
       "archive_path": "scripts/drug_ui.luau",
-      "size": 130197,
-      "sha256": "f0160911b69037792c24b00bd6a89de9ded7f695aefd8f6e9c3ac5925e8d2558"
+      "size": 131239,
+      "sha256": "82b25b0c79279a0d8699f290f1a8003babb2c2038829960fe05acd1ce945bfa3"
     },
     {
       "archive_path": "scripts/drug_wallpaper.png",
@@ -173,8 +173,8 @@
     },
     {
       "archive_path": "scripts/lib/drug_arrest.luau",
-      "size": 13903,
-      "sha256": "36e03bb77c7abb30e65041b7a449b4ee43796ed944e726234245bf8f40844774"
+      "size": 13937,
+      "sha256": "ee372953f0df830d23df8ca3ffd92c240418722aae8125b47bcda0fc6284c366"
     },
     {
       "archive_path": "scripts/lib/drug_border.luau",
@@ -193,8 +193,8 @@
     },
     {
       "archive_path": "scripts/lib/drug_corners.luau",
-      "size": 14054,
-      "sha256": "2bb333cef84d0ee61bb785061793d4b36df756adbc210f57e38e9c624cc97251"
+      "size": 14097,
+      "sha256": "f63037e59449b00ea5b8cf4ff51048bf04620541f85d2a61e9d825598e212863"
     },
     {
       "archive_path": "scripts/lib/drug_crew.luau",

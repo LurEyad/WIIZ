@@ -1,15 +1,15 @@
 {
   "id": "wiiz-vise-core",
-  "version": "0.9.7-ar.2",
-  "payload_sha256": "bf8f265d6eff46b50ed651f0607e2fe7589fd2936ed6247f92c3667100354fe5",
-  "payload_size": 4464640,
-  "installed_size": 10945052,
-  "file_count": 69,
+  "version": "0.9.10-ar.3",
+  "payload_sha256": "9aaa09a1fb0ba83e9ea63ed25166bd7f968d0564099607a146c92fcc3579b985",
+  "payload_size": 4804180,
+  "installed_size": 11679410,
+  "file_count": 70,
   "files": [
     {
       "archive_path": "ViceHook.dll",
-      "size": 645632,
-      "sha256": "2a8d9d238e3da2a074d01c17e3930d58f514fb9053d596813e0a2bae6be58f12"
+      "size": 737792,
+      "sha256": "56adbc3049cd710e0d89271b681ff76ac324ab35db83f56a9ba964a218690f17"
     },
     {
       "archive_path": "mods/ViseLoader.dll",
@@ -18,18 +18,18 @@
     },
     {
       "archive_path": "plugins/vise-luau.asi",
-      "size": 2183680,
-      "sha256": "3a6394d09dc5deb65711822cd38f249e146c47879b82d689959b73eee5506f6e"
+      "size": 2185216,
+      "sha256": "56441911c7a28698eeb5b6e52d3d7274ac346a69e27d8b42af2d6a8348f5bc17"
     },
     {
       "archive_path": "plugins/vise-textures.asi",
-      "size": 364032,
-      "sha256": "51ca75f8af214eed8cb6aec0d341e5e1faca08a1dd39ab0112503ca546b80faf"
+      "size": 375808,
+      "sha256": "17698cd97231ab4a9f5f21cb56a773e904f89f844c669fa02faaa8ef413913d2"
     },
     {
       "archive_path": "plugins/vise-vfs.asi",
-      "size": 573952,
-      "sha256": "ac7cb4a1170b564b922fe9d0ec7a910eafc1db81e2d14e47ead0b3aebebc8c3d"
+      "size": 988672,
+      "sha256": "f79bbc2c4c04c555ec394720377b57ebf7e9b81daddf8f1fe0f46d919325b9e8"
     },
     {
       "archive_path": "profiles/1.0.2.1.json",
@@ -143,8 +143,8 @@
     },
     {
       "archive_path": "scripts/lib/phone_comms.luau",
-      "size": 62800,
-      "sha256": "0497067027ee4c7d2b4dc2fc7993c0adb337e96c074476b6d451d2a15794d3bc"
+      "size": 63189,
+      "sha256": "e7725e50f019aeddd12a7e5b820fd47c9dedd5f8b1b07669f1a6d265be8f0b19"
     },
     {
       "archive_path": "scripts/lib/prompt_helpers.luau",
@@ -193,8 +193,8 @@
     },
     {
       "archive_path": "scripts/lib/ui_kit_draw.luau",
-      "size": 47018,
-      "sha256": "648ba9fff0e5b60afe22d6ded1e5507735bb4dfb8ff8ecc1663fc854459e031e"
+      "size": 46633,
+      "sha256": "d20404689e1e5dcc43a7c3d33b701c2d65aeaa1da16e41e9c4a004ae75d0a95f"
     },
     {
       "archive_path": "scripts/lib/ui_kit_extras.luau",
@@ -203,8 +203,8 @@
     },
     {
       "archive_path": "scripts/lib/ui_kit_font.luau",
-      "size": 34980,
-      "sha256": "9fff5a08e7a84949ff05ff105773b39c500fdec5daa230e61e4098dce78d7d8e"
+      "size": 36164,
+      "sha256": "5203abf6026ebaa0677c6907a06d1293801057062115e645ee3967eb8fce5f42"
     },
     {
       "archive_path": "scripts/lib/ui_kit_game.luau",
@@ -292,29 +292,34 @@
       "sha256": "a7e7075fd8336247d4641c68193cf57a5c383097054464a1aa2b0502555a93bb"
     },
     {
+      "archive_path": "scripts/lib/xml_patch.luau",
+      "size": 23983,
+      "sha256": "15b019a99eb217a65635395437aeee8396c02a3f2b47cff4d475ff41f81f0041"
+    },
+    {
       "archive_path": "scripts/wiiz_ar_phone_atlas.png",
       "size": 52186,
       "sha256": "0731ef89d61fce62f93b6b71d512e7c52d37d0d76bf7e52670562e7d3ad47ff7"
     },
     {
       "archive_path": "scripts/wiiz_folder_icon.png",
-      "size": 23168,
-      "sha256": "5412c68c57b68026a5a89fce37db61265d2f9d294f9b803e9f3d5ed1800fdf4b"
+      "size": 20505,
+      "sha256": "c8b6fc74118fac6729f6c56a19c0a3ac10e5ab1c3205714274ce445825d1e271"
     },
     {
       "archive_path": "scripts/wiiz_hud_renderer.luau",
-      "size": 35204,
-      "sha256": "795aa4e25e3f6cf57ff8b5ca6544026b6e643f5071ae58802de6e5593834c96c"
+      "size": 36011,
+      "sha256": "50fccd1a185c24759eee4555c85d420d354cac4f965660f6f4972a12ce6c4375"
     },
     {
       "archive_path": "scripts/wiiz_icons/contractor.png",
-      "size": 20658,
-      "sha256": "7354e5ae024f59482bb486139d88eadeb4dd108c48c29b2bcee172bf08aa53b4"
+      "size": 22733,
+      "sha256": "13f4019ea8153b1dbef9dc3decc41d3c59c826b01de82974c6f7655ab1d10114"
     },
     {
       "archive_path": "scripts/wiiz_icons/hustling.png",
-      "size": 12465,
-      "sha256": "195346ea779559f7554eb8fb9b289959d8359452ebb89bac9cf3d0c8e1adb3ac"
+      "size": 24889,
+      "sha256": "1a9e16223cd29fc5f078680a4ecc4cf43392cf2e8bd9e74ef22021b5577a861b"
     },
     {
       "archive_path": "scripts/wiiz_icons/pandakea.png",
@@ -328,13 +333,13 @@
     },
     {
       "archive_path": "scripts/wiiz_icons/rent.png",
-      "size": 11085,
-      "sha256": "0e887953c7dad6ee306fe6aa97e47f93af70994207dd49d80376c00ed762f967"
+      "size": 10588,
+      "sha256": "52e6170f206eeec59fe063fe2d61119cee543cd1df4028bb29bd52babcb3f593"
     },
     {
       "archive_path": "scripts/wiiz_phone_folder.luau",
-      "size": 26660,
-      "sha256": "c40c7fbe45595a048b8ecbbce0acf478c1e45b6edd5b30cef1a12a97253ab2cf"
+      "size": 31477,
+      "sha256": "3618fee03395afcbdd09c5e971cb2d26ad50d3fcb76fcbabc17c3992324f3a4d"
     },
     {
       "archive_path": "scripts/wiiz_ps_icons.png",
@@ -343,13 +348,13 @@
     },
     {
       "archive_path": "vise_core.dll",
-      "size": 3980800,
-      "sha256": "db3e5c593e59865d51eb7619873fc8bd6bfc9089377f1534d3e2aa052b435c0e"
+      "size": 4152832,
+      "sha256": "1f0f980ab49d5ff4bcabae4640a5522fea93af3e78b51cf9c56e7c9fad50cbee"
     },
     {
       "archive_path": "xinput1_4.dll",
       "size": 148992,
-      "sha256": "bd1106b3ab66c4a902d23bd49e8696b08c7a7633d85d8511d309f87137323d6d"
+      "sha256": "3839e56216721ff74a2bb3bf916cc10f41640c7556aa20e382651d76c5fcfc0d"
     }
   ]
 }

@@ -1,9 +1,9 @@
 {
   "id": "wiiz-contractor",
-  "version": "2.0.0-b9-ar.1",
-  "payload_sha256": "243e16f9f3cbcd866537e6a21abc225c605adfa1676cd00a66afed020891747c",
-  "payload_size": 2033982,
-  "installed_size": 3048247,
+  "version": "2.0.0-b9-ar.3",
+  "payload_sha256": "3bd0b34b8c2c12c9222f3a0fb0861ea110f4892e72a2c0a3c6cd343e3ea3a1c8",
+  "payload_size": 2040238,
+  "installed_size": 3054091,
   "file_count": 52,
   "files": [
     {
@@ -73,8 +73,8 @@
     },
     {
       "archive_path": "scripts/lib/contractor_icon.png",
-      "size": 16889,
-      "sha256": "b3c3e5031e7a8c951f71198d795d0bad67335823a533b294d346c3171477f80e"
+      "size": 22733,
+      "sha256": "13f4019ea8153b1dbef9dc3decc41d3c59c826b01de82974c6f7655ab1d10114"
     },
     {
       "archive_path": "scripts/lib/contractor_keys.luau",

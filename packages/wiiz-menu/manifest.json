@@ -1,10 +1,10 @@
 {
   "id": "wiiz-menu",
-  "version": "0.14.5-alpha.2",
-  "payload_sha256": "d2394badbbf5f93424c022d832b3fe8dce8cb4dc53a787eaa2673880c59d2fd7",
-  "payload_size": 8004455,
-  "installed_size": 20129527,
-  "file_count": 231,
+  "version": "0.15.0-alpha.2",
+  "payload_sha256": "efb3497ce4298a8759953b7067f0f93c2eb913d74479ddbbc4576a9c979914dd",
+  "payload_size": 8913070,
+  "installed_size": 21811947,
+  "file_count": 232,
   "files": [
     {
       "archive_path": "loader/xinput1_4.dll",
@@ -13,13 +13,13 @@
     },
     {
       "archive_path": "mods/ViceHook.dll",
-      "size": 2610176,
-      "sha256": "da4a5764db08ca018e5f50c747fec3d836994f03fd14404fa42aca9a755d5ad4"
+      "size": 3388688,
+      "sha256": "5e119d75f41d8a36635056b25cb0cbff9c8e3d8ea0dbd563ce858852ae57df7d"
     },
     {
       "archive_path": "mods/WiizMenu.asi",
-      "size": 8180224,
-      "sha256": "f67dbea19eea779a56bd0ffeb6a2bc77dbf92fc89e02e22b031a5a424a7fb854"
+      "size": 8919552,
+      "sha256": "378ad0ab975b5b97fbe72b74056a6af874c5bcd3a5bfb6b6b4e8ee2037a022fa"
     },
     {
       "archive_path": "mods/WiizMenu/items.txt",
@@ -28,13 +28,13 @@
     },
     {
       "archive_path": "mods/WiizMenu/locales/ar-SA.ini",
-      "size": 1890589,
-      "sha256": "1da42441bc2b9ae886b902415452266823dac68e468ec9a6d5e9bf3e329b5991"
+      "size": 1983561,
+      "sha256": "f8668d405512e4526c37975dddcfea6269410f5bb9c0b4f1af9b1e15fb6393d9"
     },
     {
       "archive_path": "mods/WiizMenu/locales/en-US.ini",
-      "size": 1351081,
-      "sha256": "38a8df658cee9c12e9557bf3f6d1da98f6bf3a9d4a3a9313e59e58c66f251664"
+      "size": 1375758,
+      "sha256": "ae1b5eec1a8e58328ab30b0a1d50e3ba685af5b64bbff1a9b692512ff1e0c5e3"
     },
     {
       "archive_path": "mods/WiizMenu/locations.txt",
@@ -1007,9 +1007,14 @@
       "sha256": "39515a2c3b1048191f356ba6e0fc1dec51168efe8694e368382eda0ef39e4ab3"
     },
     {
+      "archive_path": "mods/WiizMenu/themes/README.txt",
+      "size": 22405,
+      "sha256": "ff5965c3a6a10546f20212e6eed0f44fe5d587675781c26e2a03083945720bd1"
+    },
+    {
       "archive_path": "mods/WiizMenu/themes/keys.json",
-      "size": 4702,
-      "sha256": "642735d1f1ad1c0058c35f5c293a5a2c1fc555eb12eb7630ca0613feb84a77b6"
+      "size": 4971,
+      "sha256": "6f3a568758b2cba909f825ceae981cec529e1d093e0a011721a54befe56255b2"
     },
     {
       "archive_path": "mods/WiizMenu/themes/midnight_gold.ini",
@@ -1028,8 +1033,8 @@
     },
     {
       "archive_path": "mods/WiizMenu/vehicle_parts.txt",
-      "size": 707250,
-      "sha256": "87cbf962531a55ee1f863475aaa4d69c3ce7d858577d7453526d044400f725f0"
+      "size": 731506,
+      "sha256": "4ee2f72bf912e4311b1493b0fded72dcb218cc74892e88b6b291b8207ca84546"
     },
     {
       "archive_path": "mods/WiizMenu/vehicles.txt",
@@ -1038,8 +1043,8 @@
     },
     {
       "archive_path": "mods/WiizMenu/weapons.txt",
-      "size": 18704,
-      "sha256": "b6fc437fe6f6f6b85bda57c35f459a2b7113be2920da51689b6ef88656e5fc9a"
+      "size": 18705,
+      "sha256": "260395675f5de1cf5a64f2af261621eafa63883a114246325da676dacf558373"
     },
     {
       "archive_path": "mods/WiizMenu/xmas/bokeh_gold.png",
