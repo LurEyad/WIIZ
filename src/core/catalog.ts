@@ -1,6 +1,6 @@
 import type { ModDefinition } from "./types";
 
-const TOP_PORTS_CAPS = "VODKA · LARP · Mandy · Victory";
+const TOP_PORTS_CAPS = "VODKA · Darner · LARP · Victory";
 
 /**
  * Mod catalog displayed in Wiiz (unified ordered list on a single page).

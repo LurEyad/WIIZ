@@ -358,7 +358,7 @@ fn prune_empty_dirs(paths: &[PathBuf], port: &PortInfo) {
 
 /// Ensures `DARNER_MODS=1` is enabled in `%LOCALAPPDATA%\darner\darner-settings.txt`,
 /// backing up the original file if it existed so Uninstall can restore it 1:1.
-fn enable_darner_mods(
+pub(crate) fn enable_darner_mods(
     darner_home: &Path,
     backup_root: &Path,
     backups: &mut HashMap<String, String>,

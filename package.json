@@ -1,7 +1,7 @@
 {
   "name": "wiiz",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Wiiz — GTA VI Mod & Localization Manager",
   "type": "module",
   "scripts": {

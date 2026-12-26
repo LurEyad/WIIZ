@@ -14,7 +14,7 @@ use crate::packages::{
     extract_embedded_menu_file, get_embedded_package, sha256_bytes, sha256_file,
     WIIZ_ARABIC_ASI_BYTES,
 };
-use crate::port::{detect_native_arabic_hook, detect_source_layout, PortInfo};
+use crate::port::{detect_native_arabic_hook, detect_source_layout, PortInfo, PortKind};
 use crate::settings::{custom_fonts_dir, installs_dir, logs_dir, port_backups_dir};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -1601,6 +1601,25 @@ pub fn install_localization_core(
             rollback_install(&created_for_rollback, &session_backups, &loc_dir);
             append_log(port, "error", "install", &e);
             return Err(e);
+        }
+    }
+
+    // 4b. For Darner: ensure `DARNER_MODS=1` in `%LOCALAPPDATA%\darner\darner-settings.txt`
+    //     so `mods/WiizArabic.asi` + `mods/ViceHook.dll` load even when installed standalone.
+    if port.kind == PortKind::Darner {
+        if let Some(ref home) = port.darner_home {
+            let mut ds_backups = HashMap::new();
+            let mut ds_created: Option<String> = None;
+            if let Err(e) = crate::installer::enable_darner_mods(
+                Path::new(home),
+                &backup_root,
+                &mut ds_backups,
+                &mut ds_created,
+            ) {
+                rollback_install(&created_for_rollback, &session_backups, &loc_dir);
+                append_log(port, "error", "install", &e);
+                return Err(e);
+            }
         }
     }
 

@@ -195,6 +195,7 @@ pub fn port_supports_vise(port: &PortInfo) -> bool {
         && matches!(
             port.kind,
             PortKind::Vodka
+                | PortKind::Darner
                 | PortKind::Whiskey
                 | PortKind::Larp
                 | PortKind::LarpMoreBetter
@@ -425,14 +426,16 @@ pub fn write_character_editor_ini(
     let ui3 = if cfg.ui3 { "1" } else { "0" };
     let game_dir = port.root_path.trim().to_string();
 
-    let managed: Vec<(&str, String)> = vec![
+    let mut managed: Vec<(&str, String)> = vec![
         ("language", lang.to_string()),
         ("editor_key", editor_key),
         ("pad_open", pad_open),
         ("hollow_fix", hollow.to_string()),
         ("ui3", ui3.to_string()),
-        ("game_dir", game_dir),
     ];
+    if port.kind != PortKind::Darner {
+        managed.push(("game_dir", game_dir));
+    }
 
     let existing = fs::read_to_string(&ini_path).unwrap_or_default();
     let mut lines: Vec<String> = if existing.trim().is_empty() {
@@ -738,11 +741,13 @@ pub fn ensure_vise_core_installed(port: &PortInfo) -> Result<(), String> {
         let target_lc = target_key.to_ascii_lowercase();
 
         // CRITICAL COEXISTENCE RULE:
-        // If `xinput1_4.dll` already exists on disk and is NOT owned by VISE (for example,
-        // owned by WiizMenu / WiizArabic ViceHook loader), NEVER overwrite it!
-        // `mods/ViseLoader.dll` boots `vise_core.dll` cleanly alongside ViceHook's `xinput1_4.dll`.
+        // - On native-mods ports (`loader_dir.is_none()`, e.g. Darner / Victory / MiniXS / SHADDER),
+        //   `mods/ViseLoader.dll` is loaded natively by the port, so NEVER drop `xinput1_4.dll`.
+        // - If `xinput1_4.dll` already exists on disk and is NOT owned by VISE (for example,
+        //   owned by WiizMenu / WiizArabic ViceHook loader), NEVER overwrite it!
         if entry.archive_path.eq_ignore_ascii_case("xinput1_4.dll")
-            && (protected.contains(&target_lc)
+            && (port.loader_dir.is_none()
+                || protected.contains(&target_lc)
                 || (target.is_file() && !previously_owned.contains(&target_lc)))
         {
             continue;
@@ -804,6 +809,25 @@ pub fn ensure_vise_core_installed(port: &PortInfo) -> Result<(), String> {
     }
 
     write_merged_vise_ini(port, &backup_root, &mut backups, &mut created_files)?;
+
+    // For Darner: ensure `DARNER_MODS=1` in `%LOCALAPPDATA%\darner\darner-settings.txt`
+    // so `mods/ViseLoader.dll` loads even if the user installs VISE mods without WiizMenu.
+    if port.kind == PortKind::Darner {
+        if let Some(ref home) = port.darner_home {
+            let mut created_ds: Option<String> = None;
+            crate::installer::enable_darner_mods(
+                Path::new(home),
+                &backup_root,
+                &mut backups,
+                &mut created_ds,
+            )?;
+            if let Some(ds_path) = created_ds {
+                if !created_files.iter().any(|p| p.eq_ignore_ascii_case(&ds_path)) {
+                    created_files.push(ds_path);
+                }
+            }
+        }
+    }
 
     let rec = ViseInstallRecord {
         mod_id: VISE_CORE_MOD_ID.to_string(),
@@ -1030,8 +1054,8 @@ pub fn detect_hustling_conflicts(port: &PortInfo, cfg: &HustlingConfig) -> Vec<V
         out.push(ViseConflictWarning {
             code: "unsupported_port".to_string(),
             severity: "error".to_string(),
-            message_en: "This port layout does not support VISE script mods. Use VODKA, WHISKEY, LARP, or VICTORY.".to_string(),
-            message_ar: "هذا البورت لا يدعم محرك VISE. استخدم VODKA أو WHISKEY أو LARP أو VICTORY.".to_string(),
+            message_en: "This port layout does not support VISE script mods. Use VODKA, Darner, WHISKEY, LARP, or VICTORY.".to_string(),
+            message_ar: "هذا البورت لا يدعم محرك VISE. استخدم VODKA أو Darner أو WHISKEY أو LARP أو VICTORY.".to_string(),
         });
     }
 
@@ -1727,5 +1751,56 @@ mod tests {
         assert_eq!(fs::read(tmp_root.join("xinput1_4.dll")).unwrap(), orig_xinput);
 
         let _ = fs::remove_dir_all(&tmp_root);
+    }
+
+    #[test]
+    fn darner_supports_vise_skips_xinput_and_enables_darner_mods() {
+        let tmp_home = std::env::temp_dir().join(format!(
+            "wiiz_darner_vise_test_{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let mods_dir = tmp_home.join("mods");
+        fs::create_dir_all(&mods_dir).unwrap();
+
+        let port = PortInfo {
+            kind: PortKind::Darner,
+            label: "DARNER".to_string(),
+            port_key: format!(
+                "test_darner_{}",
+                tmp_home.file_name().unwrap().to_string_lossy()
+            ),
+            root_path: tmp_home.to_string_lossy().to_string(),
+            loader_dir: None,
+            mods_dir: mods_dir.to_string_lossy().to_string(),
+            darner_home: Some(tmp_home.to_string_lossy().to_string()),
+            open_key: "F6".to_string(),
+            source_layout: None,
+            has_native_arabic_hook: false,
+            valid: true,
+        };
+
+        assert!(port_supports_vise(&port));
+        let st = install_vise_mod(None, &port, HUSTLING_MOD_ID).expect("Darner VISE install should succeed");
+        assert_eq!(st.status, "installed");
+        assert!(mods_dir.join("ViseLoader.dll").is_file());
+        assert!(tmp_home.join("vise_core.dll").is_file());
+        assert!(
+            !tmp_home.join("xinput1_4.dll").exists(),
+            "Darner must NOT drop xinput1_4.dll"
+        );
+        let ds_txt = fs::read_to_string(tmp_home.join("darner-settings.txt"))
+            .expect("DARNER_MODS=1 must be written automatically");
+        assert!(ds_txt.contains("DARNER_MODS=1"));
+        assert!(verify_vise_mod(&port, HUSTLING_MOD_ID).unwrap().intact);
+
+        let after = uninstall_vise_mod(&port, HUSTLING_MOD_ID).expect("Darner VISE uninstall should succeed");
+        assert_eq!(after.status, "not_installed");
+        assert!(!tmp_home.join("vise_core.dll").exists());
+        assert!(!mods_dir.join("ViseLoader.dll").exists());
+
+        let _ = fs::remove_dir_all(&tmp_home);
     }
 }

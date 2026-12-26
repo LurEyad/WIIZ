@@ -899,17 +899,17 @@ pub fn auto_detect_ports() -> Vec<PortInfo> {
 
     unique.sort_by_key(|p| match p.kind {
         PortKind::Vodka => 0,
-        PortKind::Whiskey => 1,
-        PortKind::LarpMoreBetter => 2,
-        PortKind::Shadder => 3,
-        PortKind::Larp => 4,
-        PortKind::Mandy => 5,
-        PortKind::Nerr => 6,
-        PortKind::Bandaid => 7,
-        PortKind::Minixs => 8,
-        PortKind::Victory => 9,
-        PortKind::Kelvaroq => 10,
-        PortKind::Darner => 11,
+        PortKind::Darner => 1,
+        PortKind::Whiskey => 2,
+        PortKind::LarpMoreBetter => 3,
+        PortKind::Shadder => 4,
+        PortKind::Larp => 5,
+        PortKind::Mandy => 6,
+        PortKind::Nerr => 7,
+        PortKind::Bandaid => 8,
+        PortKind::Minixs => 9,
+        PortKind::Victory => 10,
+        PortKind::Kelvaroq => 11,
         PortKind::Custom => 12,
     });
     unique
