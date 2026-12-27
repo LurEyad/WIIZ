@@ -5,9 +5,8 @@
 **لانشر محمول متكامل لإدارة وتخصيص وتعريب مودات GTA VI على الحاسب**  
 *Portable desktop launcher & customizer for GTA VI PC mods and Arabic localization*
 
-[![Download Wiiz](docs/badge-download.svg)](https://github.com/LurEyad/WIIZ/releases/latest)
-&nbsp;
-[![Windows 10 / 11 x64](docs/badge-platform.svg)](https://github.com/LurEyad/WIIZ/releases/latest)
+[![Download](docs/badge-download.svg)](https://github.com/LurEyad/WIIZ/releases/latest)
+[![Platform](docs/badge-platform.svg)](https://github.com/LurEyad/WIIZ/releases/latest)
 
 <br />
 
