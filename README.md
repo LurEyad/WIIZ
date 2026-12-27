@@ -5,8 +5,9 @@
 **لانشر محمول متكامل لإدارة وتخصيص وتعريب مودات GTA VI على الحاسب**  
 *Portable desktop launcher & customizer for GTA VI PC mods and Arabic localization*
 
-[![Download](https://img.shields.io/github/v/release/LurEyad/WIIZ?label=Download%20Wiiz&color=f4723c&style=for-the-badge)](https://github.com/LurEyad/WIIZ/releases/latest)
-[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-141720?style=for-the-badge&logo=windows)](https://github.com/LurEyad/WIIZ/releases/latest)
+[![Download Wiiz](docs/badge-download.svg)](https://github.com/LurEyad/WIIZ/releases/latest)
+&nbsp;
+[![Windows 10 / 11 x64](docs/badge-platform.svg)](https://github.com/LurEyad/WIIZ/releases/latest)
 
 <br />
 
@@ -22,7 +23,7 @@
 
 1. حمّل ملف **`Wiiz.exe`** من [أحدث إصدار هنا](https://github.com/LurEyad/WIIZ/releases/latest).
 2. شغّل **`Wiiz.exe`** مباشرة (يعمل بشكل محمول بالكامل ولا يحتاج تثبيت).
-3. يكتشف اللانشر مجلد البورت تلقائياً (`VODKA` · `LARP` · `Mandy` · `Victory`)، ويمكنك تثبيت وتخصيص أي مود بضغطة زر.
+3. يكتشف اللانشر مجلد البورت تلقائياً (`Darner` · `VODKA` · `LARP` · `Mandy` · `Victory`)، ويمكنك تثبيت وتخصيص أي مود بضغطة زر.
 
 > **ملاحظة حول تنبيه ويندوز:** عند تشغيل الملف لأول مرة قد يظهر تنبيه الأمان لأن البرنامج غير موقّع بشهادة مدفوعة — أزل علامة الصح من `Always ask before opening this file` واضغط **Run** ولن يظهر مجدداً.
 
@@ -52,4 +53,4 @@
 
 1. Download **`Wiiz.exe`** from the [Latest Release](https://github.com/LurEyad/WIIZ/releases/latest).
 2. Run **`Wiiz.exe`** directly — fully portable, no installation required.
-3. Auto-detects popular GTA VI PC ports (`VODKA`, `LARP`, `Mandy`, `Victory`) and lets you install, customize, verify, and cleanly uninstall all 11 bundled mods with automatic launcher updates.
+3. Auto-detects popular GTA VI PC ports (`Darner`, `VODKA`, `LARP`, `Mandy`, `Victory`) and lets you install, customize, verify, and cleanly uninstall all 11 bundled mods with automatic launcher updates.
