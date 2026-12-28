@@ -98,8 +98,8 @@ impl Default for CharacterEditorConfig {
     fn default() -> Self {
         Self {
             language: "ar".to_string(),
-            editor_key: "F5".to_string(),
-            pad_open: "RB+RIGHT".to_string(),
+            editor_key: "F6".to_string(),
+            pad_open: "R1+Right".to_string(),
             hollow_fix: true,
             ui3: true,
         }
@@ -364,116 +364,92 @@ pub fn load_pandamart_config() -> PandaMartConfig {
     load_json_prefs("pandamart_prefs.json")
 }
 pub fn load_character_editor_config() -> CharacterEditorConfig {
-    load_json_prefs("character_editor_prefs.json")
+    load_json_prefs("wardrobe_prefs.json")
 }
 
+#[allow(dead_code)]
 pub fn character_editor_ini_path(port: &PortInfo) -> PathBuf {
-    vise_root_for(port).join("plugins").join("modmee.ini")
+    PathBuf::from(&port.mods_dir).join("WiizWardrobe.toml")
 }
 
-/// Updates `<vise_root>/plugins/modmee.ini` preserving any user-tuned lines while keeping
-/// language, hotkeys, story-outfit protection (`hollow_fix`), UI layout (`ui3`), and `game_dir` in sync.
+fn normalize_wardrobe_key(raw: &str) -> String {
+    let up = raw.trim().to_ascii_uppercase();
+    match up.as_str() {
+        "F1" | "F2" | "F3" | "F4" | "F5" | "F6" | "F7" | "F8" | "F9" | "F10" | "F11" | "F12" => up,
+        "HOME" => "Home".to_string(),
+        "END" => "End".to_string(),
+        "INSERT" => "Insert".to_string(),
+        _ => "F6".to_string(),
+    }
+}
+
+/// Removes legacy Character Editor (`modmee`) files when upgrading to or uninstalling Wiiz Wardrobe.
+fn cleanup_legacy_modmee(port: &PortInfo) {
+    let plugins_dir = vise_root_for(port).join("plugins");
+    for old in [
+        "modmee.asi",
+        "modmee.ini",
+        "modmee.log",
+        "modmee_diagnostics.txt",
+        "modmee_language.ar.tsv",
+        "modmee_controls_default.txt",
+        "modmee_controls_default_072b3ff4.txt",
+        "modmee_people.txt",
+        "modmee_src_shape.txt",
+    ] {
+        let p = plugins_dir.join(old);
+        if p.is_file() {
+            let _ = fs::remove_file(&p);
+        }
+    }
+    let core_dir = plugins_dir.join("modmee_core");
+    if core_dir.is_dir() {
+        let _ = fs::remove_dir_all(&core_dir);
+    }
+}
+
+fn normalize_wardrobe_pad(raw: &str) -> String {
+    let t = raw.trim();
+    if t.eq_ignore_ascii_case("off") || t.is_empty() {
+        return "off".to_string();
+    }
+    match t.to_ascii_uppercase().as_str() {
+        "VIEW+DPADDOWN" | "SHARE+DOWN" | "CREATE+DOWN" | "BACK+DOWN" => "View+DPadDown".to_string(),
+        "RB+RIGHT" | "R1+RIGHT" => "R1+Right".to_string(),
+        "LB+RIGHT" | "L1+RIGHT" => "L1+Right".to_string(),
+        "RB+DOWN" | "R1+DOWN" => "R1+Down".to_string(),
+        "L3+R3" => "L3+R3".to_string(),
+        _ => "R1+Right".to_string(),
+    }
+}
+
+/// Writes `<port.mods_dir>/WiizWardrobe.toml` with the user's chosen keyboard & controller shortcuts.
 pub fn write_character_editor_ini(
     port: &PortInfo,
     cfg: &CharacterEditorConfig,
 ) -> Result<PathBuf, String> {
-    let plugins_dir = vise_root_for(port).join("plugins");
-    fs::create_dir_all(&plugins_dir)
-        .map_err(|e| format!("Failed to create plugins directory: {e}"))?;
-    let ini_path = plugins_dir.join("modmee.ini");
-
-    let lang = if cfg.language.eq_ignore_ascii_case("en") {
-        "en"
+    let mods_dir = PathBuf::from(&port.mods_dir);
+    fs::create_dir_all(&mods_dir)
+        .map_err(|e| format!("Failed to create mods directory: {e}"))?;
+    let toml_path = mods_dir.join("WiizWardrobe.toml");
+    let menu_key = normalize_wardrobe_key(&cfg.editor_key);
+    let pad_chord = normalize_wardrobe_pad(&cfg.pad_open);
+    let pad_section = if pad_chord == "off" {
+        "[viper]\npad_menu = false\n".to_string()
     } else {
-        "ar"
+        format!("[viper]\npad_menu = true\npad_menu_chord = \"{pad_chord}\"\npad_menu_hold_ms = 0\n")
     };
-    let editor_key = {
-        let up = cfg.editor_key.trim().to_ascii_uppercase();
-        if matches!(
-            up.as_str(),
-            "F1" | "F2"
-                | "F3"
-                | "F4"
-                | "F5"
-                | "F6"
-                | "F7"
-                | "F8"
-                | "F9"
-                | "F10"
-                | "F11"
-                | "F12"
-                | "HOME"
-                | "END"
-                | "PAUSE"
-                | "SCROLLLOCK"
-        ) {
-            up
-        } else {
-            "F5".to_string()
-        }
-    };
-    let pad_open = {
-        let v = cfg.pad_open.trim();
-        if v.eq_ignore_ascii_case("off") {
-            "off".to_string()
-        } else if v.is_empty() {
-            "RB+RIGHT".to_string()
-        } else {
-            v.to_ascii_uppercase()
-        }
-    };
-    let hollow = if cfg.hollow_fix { "1" } else { "0" };
-    let ui3 = if cfg.ui3 { "1" } else { "0" };
-    let game_dir = port.root_path.trim().to_string();
-
-    let mut managed: Vec<(&str, String)> = vec![
-        ("language", lang.to_string()),
-        ("editor_key", editor_key),
-        ("pad_open", pad_open),
-        ("hollow_fix", hollow.to_string()),
-        ("ui3", ui3.to_string()),
-    ];
-    if port.kind != PortKind::Darner {
-        managed.push(("game_dir", game_dir));
-    }
-
-    let existing = fs::read_to_string(&ini_path).unwrap_or_default();
-    let mut lines: Vec<String> = if existing.trim().is_empty() {
-        vec!["# Managed by Wiiz Launcher (Character Editor)".to_string()]
-    } else {
-        existing
-            .replace("\r\n", "\n")
-            .lines()
-            .map(|l| l.to_string())
-            .collect()
-    };
-
-    for (key, val) in &managed {
-        let mut updated = false;
-        for line in lines.iter_mut() {
-            let t = line.trim();
-            if t.is_empty() || t.starts_with('#') || t.starts_with(';') {
-                continue;
-            }
-            if let Some((k, _)) = t.split_once('=') {
-                if k.trim().eq_ignore_ascii_case(key) {
-                    *line = format!("{key}={val}");
-                    updated = true;
-                    break;
-                }
-            }
-        }
-        if !updated {
-            lines.push(format!("{key}={val}"));
-        }
-    }
-
-    let rendered = format!("{}\n", lines.join("\n"));
-    let tmp = ini_path.with_extension("ini.wiiz_tmp");
+    let rendered = format!(
+        "# Managed by Wiiz Launcher (Wiiz Wardrobe)\n\
+{pad_section}\n\
+[keys]\n\
+menu = \"{menu_key}\"\n"
+    );
+    let tmp = toml_path.with_extension("toml.wiiz_tmp");
     fs::write(&tmp, rendered)
-        .and_then(|_| fs::rename(&tmp, &ini_path))
-        .map_err(|e| format!("Failed to write plugins/modmee.ini: {e}"))?;
-    Ok(ini_path)
+        .and_then(|_| fs::rename(&tmp, &toml_path))
+        .map_err(|e| format!("Failed to write mods/WiizWardrobe.toml: {e}"))?;
+    Ok(toml_path)
 }
 
 pub fn save_character_editor_settings(
@@ -481,12 +457,10 @@ pub fn save_character_editor_settings(
     cfg: &CharacterEditorConfig,
 ) -> Result<CharacterEditorConfig, String> {
     let mut norm = cfg.clone();
-    norm.language = if cfg.language.eq_ignore_ascii_case("en") {
-        "en".to_string()
-    } else {
-        "ar".to_string()
-    };
-    save_json_prefs("character_editor_prefs.json", &norm)?;
+    norm.language = "ar".to_string();
+    norm.editor_key = normalize_wardrobe_key(&cfg.editor_key);
+    norm.pad_open = normalize_wardrobe_pad(&cfg.pad_open);
+    save_json_prefs("wardrobe_prefs.json", &norm)?;
     if let Some(p) = port {
         if let Ok(st) = inspect_vise_mod_status(p, CHARACTER_EDITOR_MOD_ID) {
             if st.status == "installed" || st.status == "update_available" {
@@ -626,6 +600,7 @@ fn is_mutable_config_file(archive_path: &str) -> bool {
         || archive_path.eq_ignore_ascii_case("mods/phonemod.ini")
         || archive_path.eq_ignore_ascii_case("mods/lang/en-US.tsv")
         || archive_path.eq_ignore_ascii_case("plugins/modmee.ini")
+        || archive_path.eq_ignore_ascii_case("mods/WiizWardrobe.toml")
 }
 
 fn safe_join(base: &Path, rel: &str) -> Result<PathBuf, String> {
@@ -691,6 +666,7 @@ game_tick = frame\n\
 log_level = info\n\
 enable_overlay = true\n\
 enable_luau_watch = true\n\
+update_reminder = false\n\
 max_source_bytes = 262144\n";
 
     fs::write(&ini_path, content).map_err(|e| format!("Failed to write vise.ini: {e}"))?;
@@ -1301,20 +1277,9 @@ pub fn install_vise_mod(
             apply_pandamart_cfg(port, &cfg)?;
         }
         CHARACTER_EDITOR_MOD_ID => {
+            cleanup_legacy_modmee(port);
             let cfg = load_character_editor_config();
-            let ini_path = character_editor_ini_path(port);
-            let ini_key = ini_path.to_string_lossy().to_string();
-            let already_created = created_files
-                .iter()
-                .any(|p| p.eq_ignore_ascii_case(&ini_key));
-            let existed = ini_path.is_file();
-            if existed && !already_created {
-                backup_file_once(&backup_root, &ini_path, "plugins/modmee.ini", &mut backups)?;
-            }
             let _ = write_character_editor_ini(port, &cfg)?;
-            if !existed && !already_created {
-                created_files.push(ini_key);
-            }
         }
         _ => {}
     }
@@ -1336,9 +1301,9 @@ pub fn install_vise_mod(
     inspect_vise_mod_status(port, mod_id)
 }
 
-/// Keeps `scripts/lib/wiiz_folder_cfg.luau` in sync with whichever Wiiz phone-app mods
-/// are currently installed, enabling the iPhone-style "تطبيقات ويز" folder whenever 2+
-/// phone apps are active (so ZERO VISE pager clutter ever appears on the 16-slot phone!).
+/// Keeps `scripts/lib/wiiz_folder_cfg.luau` with `enabled = false` so all installed Wiiz
+/// phone apps register directly on the native multi-page phone home screen (powered by
+/// `vise_core.dll` `phone_grid_v1`) with zero custom folder render-target black screens.
 pub fn sync_phone_folder_cfg(port: &PortInfo) -> Result<(), String> {
     if load_record(port, VISE_CORE_MOD_ID).is_none() {
         return Ok(());
@@ -1347,17 +1312,13 @@ pub fn sync_phone_folder_cfg(port: &PortInfo) -> Result<(), String> {
     let has_contractor = load_record(port, CONTRACTOR_MOD_ID).is_some();
     let has_rent = load_record(port, RENT_MOD_ID).is_some();
     let has_pandamart = load_record(port, PANDAMART_MOD_ID).is_some();
-    let total_apps = (has_hustling as u32)
-        + (has_contractor as u32)
-        + (has_rent as u32)
-        + if has_pandamart { 2 } else { 0 };
-    let enabled = total_apps >= 2;
+    let enabled = false;
     let locale = crate::settings::load_settings().locale;
     let lang = if locale.eq_ignore_ascii_case("en") { "en" } else { "ar" };
     let lib_dir = vise_root_for(port).join("scripts").join("lib");
     fs::create_dir_all(&lib_dir).map_err(|e| format!("Failed to create scripts/lib: {e}"))?;
     let lua = format!(
-        "-- Managed automatically by Wiiz Launcher (iPhone-style Phone Folder)\n\
+        "-- Managed automatically by Wiiz Launcher (Native Multi-Page Phone Home Grid)\n\
 return {{\n\
 \tenabled = {enabled},\n\
 \tlang = \"{lang}\",\n\
@@ -1435,26 +1396,7 @@ pub fn uninstall_vise_mod(port: &PortInfo, mod_id: &str) -> Result<ModStatusRepo
     prune_empty_dirs(&touched, Path::new(&port.mods_dir));
 
     if mod_id == CHARACTER_EDITOR_MOD_ID {
-        let plugins_dir = vise_root.join("plugins");
-        for extra in ["modmee.log", "modmee_diagnostics.txt"] {
-            let ep = plugins_dir.join(extra);
-            if ep.is_file() {
-                let _ = fs::remove_file(&ep);
-            }
-        }
-        let core_dir = plugins_dir.join("modmee_core");
-        if let Ok(entries) = fs::read_dir(&core_dir) {
-            for e in entries.flatten() {
-                let p = e.path();
-                if p.is_file() {
-                    let name = e.file_name().to_string_lossy().to_ascii_lowercase();
-                    if name.starts_with("modmee_core.") && (name.ends_with(".dll") || name.ends_with(".off")) {
-                        let _ = fs::remove_file(&p);
-                    }
-                }
-            }
-        }
-        let _ = fs::remove_dir(&core_dir);
+        cleanup_legacy_modmee(port);
     }
 
     if let Ok(rp) = record_path_for(port, mod_id) {
@@ -1633,17 +1575,11 @@ mod tests {
             assert_eq!(st.present_count, st.file_count, "{mid} file count mismatch");
         }
 
-        // Character Editor Arabic pack + modmee.ini checks
-        assert!(tmp_root.join("plugins/modmee.asi").is_file());
-        assert!(tmp_root.join("plugins/modmee_core/modmee_core.dll").is_file());
-        assert!(tmp_root.join("plugins/modmee_language.ar.tsv").is_file());
-        assert!(!tmp_root.join("plugins/modmee_language.zh-CN.tsv").exists());
-        let ce_ini = fs::read_to_string(character_editor_ini_path(&port)).unwrap();
-        assert!(ce_ini.contains("language=ar"));
-        assert!(ce_ini.contains("editor_key=F5"));
-        assert!(ce_ini.contains("pad_open=RB+RIGHT"));
-        assert!(ce_ini.contains("hollow_fix=1"));
-        assert!(ce_ini.contains(&format!("game_dir={}", port.root_path)));
+        // Wiiz Wardrobe binary + WiizWardrobe.toml checks
+        assert!(mods_dir.join("WiizWardrobe.asi").is_file());
+        assert!(mods_dir.join("WiizWardrobe.toml").is_file());
+        let ce_toml = fs::read_to_string(character_editor_ini_path(&port)).unwrap();
+        assert!(ce_toml.contains("menu = \"F6\""));
 
         // Original ViceHook xinput1_4.dll must remain untouched
         assert_eq!(fs::read(tmp_root.join("xinput1_4.dll")).unwrap(), orig_xinput);
@@ -1654,9 +1590,9 @@ mod tests {
         assert!(tmp_root.join("plugins/phonemod.asi").is_file());
         assert!(tmp_root.join("plugins/lang/en-US.tsv").is_file());
 
-        // Phone folder config must be enabled with all 4 mods active
+        // Native multi-page phone home grid must be active (legacy folder disabled)
         let folder_cfg = fs::read_to_string(tmp_root.join("scripts/lib/wiiz_folder_cfg.luau")).unwrap();
-        assert!(folder_cfg.contains("enabled = true"));
+        assert!(folder_cfg.contains("enabled = false"));
         assert!(folder_cfg.contains("hustling = true"));
         assert!(folder_cfg.contains("contractor = true"));
         assert!(folder_cfg.contains("rent = true"));
@@ -1710,19 +1646,17 @@ mod tests {
             assert!(verify_vise_mod(&port, mid).unwrap().intact);
         }
 
-        // 4. Customize Character Editor (English, F7, pad off) and verify INI + integrity
+        // 4. Customize Wiiz Wardrobe hotkey (F7) and verify TOML + integrity
         let ce_custom = CharacterEditorConfig {
-            language: "en".to_string(),
+            language: "ar".to_string(),
             editor_key: "F7".to_string(),
             pad_open: "off".to_string(),
             hollow_fix: true,
             ui3: true,
         };
         write_character_editor_ini(&port, &ce_custom).unwrap();
-        let ce_ini2 = fs::read_to_string(character_editor_ini_path(&port)).unwrap();
-        assert!(ce_ini2.contains("language=en"));
-        assert!(ce_ini2.contains("editor_key=F7"));
-        assert!(ce_ini2.contains("pad_open=off"));
+        let ce_toml2 = fs::read_to_string(character_editor_ini_path(&port)).unwrap();
+        assert!(ce_toml2.contains("menu = \"F7\""));
         assert_eq!(inspect_vise_mod_status(&port, CHARACTER_EDITOR_MOD_ID).unwrap().status, "installed");
         assert!(verify_vise_mod(&port, CHARACTER_EDITOR_MOD_ID).unwrap().intact);
 
@@ -1737,13 +1671,12 @@ mod tests {
             );
         }
 
-        // 6. Uninstall the 5th mod -> shared VISE Core + Character Editor + PandaMart + Phone Folder all cleanly removed!
+        // 6. Uninstall the 5th mod -> shared VISE Core + Wiiz Wardrobe + PandaMart + Phone Folder all cleanly removed!
         let last = uninstall_vise_mod(&port, VISE_GAMEPLAY_MOD_IDS[4]).unwrap();
         assert_eq!(last.status, "not_installed");
         assert!(!tmp_root.join("vise_core.dll").exists());
-        assert!(!tmp_root.join("plugins/modmee.asi").exists());
-        assert!(!tmp_root.join("plugins/modmee.ini").exists());
-        assert!(!tmp_root.join("plugins/modmee_language.ar.tsv").exists());
+        assert!(!mods_dir.join("WiizWardrobe.asi").exists());
+        assert!(!mods_dir.join("WiizWardrobe.toml").exists());
         assert!(!tmp_root.join("scripts/wiiz_phone_folder.luau").exists());
         assert!(!mods_dir.join("ViseLoader.dll").exists());
         assert!(!tmp_root.join("plugins/phonemod.asi").exists());

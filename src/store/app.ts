@@ -247,8 +247,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
   pandamartConfig: { language: "ar" },
   characterEditorConfig: {
     language: "ar",
-    editorKey: "F5",
-    padOpen: "RB+RIGHT",
+    editorKey: "F6",
+    padOpen: "R1+Right",
     hollowFix: true,
     ui3: true,
   },

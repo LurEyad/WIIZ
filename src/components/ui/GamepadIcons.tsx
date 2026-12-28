@@ -267,11 +267,11 @@ export function PoliceHeroControls({
   );
 }
 
-/** Hero control strip for Character Editor */
+/** Hero control strip for Wiiz Wardrobe & Characters */
 export function CharacterEditorHeroControls({
   locale,
-  editorKey = "F5",
-  padOpen = "RB+RIGHT",
+  editorKey = "F6",
+  padOpen = "R1+Right",
 }: {
   locale: "ar" | "en";
   editorKey?: string;
@@ -291,24 +291,30 @@ export function CharacterEditorHeroControls({
           {editorKey}
         </span>
         <span className="mt-1 text-[10.5px] font-semibold text-fg-muted">
-          {isAr ? "فتح المحرر (كيبورد)" : "Open (Keyboard)"}
+          {isAr ? "فتح (كيبورد)" : "Open (Keyboard)"}
         </span>
       </div>
 
-      {/* PlayStation DualSense shortcut */}
+      {/* PlayStation DualSense open chord */}
       <div className="flex flex-col items-center">
         <span dir="ltr" className="inline-flex h-[24px] items-center gap-1.5">
           {padDisabled ? (
             <span className="inline-flex h-[22px] items-center rounded-[5px] border border-line bg-well px-2 text-[10.5px] font-bold text-fg-muted">
               {isAr ? "معطّل" : "Off"}
             </span>
-          ) : padUpper === "LB+RIGHT" ? (
+          ) : padUpper === "R1+RIGHT" || padUpper === "RB+RIGHT" ? (
+            <>
+              <PsShoulderIcon label="R1" />
+              <span className="text-[11px] font-bold text-fg-muted">+</span>
+              <PsDpadIcon highlight="right" />
+            </>
+          ) : padUpper === "L1+RIGHT" || padUpper === "LB+RIGHT" ? (
             <>
               <PsShoulderIcon label="L1" />
               <span className="text-[11px] font-bold text-fg-muted">+</span>
               <PsDpadIcon highlight="right" />
             </>
-          ) : padUpper === "RB+DOWN" ? (
+          ) : padUpper === "R1+DOWN" || padUpper === "RB+DOWN" ? (
             <>
               <PsShoulderIcon label="R1" />
               <span className="text-[11px] font-bold text-fg-muted">+</span>
@@ -316,26 +322,28 @@ export function CharacterEditorHeroControls({
             </>
           ) : (
             <>
-              <PsShoulderIcon label="R1" />
+              <span className="inline-flex h-[22px] items-center rounded-[5px] border border-line bg-well px-1.5 text-[10px] font-extrabold text-fg-soft">
+                Share
+              </span>
               <span className="text-[11px] font-bold text-fg-muted">+</span>
-              <PsDpadIcon highlight="right" />
+              <PsDpadIcon highlight="down" />
             </>
           )}
         </span>
         <span className="mt-1 text-[10.5px] font-semibold text-fg-muted">
-          {isAr ? "فتح المحرر (يد السوني)" : "Open (Controller)"}
+          {isAr ? "فتح (يد السوني)" : "Open (Controller)"}
         </span>
       </div>
 
-      {/* Browse & Adjust */}
+      {/* Camera Views */}
       <div className="flex flex-col items-center">
         <span dir="ltr" className="inline-flex h-[24px] items-center gap-1.5">
-          <PsShoulderIcon label="L1" />
+          <PsFaceIcon symbol="triangle" />
           <span className="text-[11px] font-bold text-fg-faint">/</span>
-          <PsShoulderIcon label="R1" />
+          <PsFaceIcon symbol="square" />
         </span>
         <span className="mt-1 text-[10.5px] font-semibold text-fg-muted">
-          {isAr ? "تبديل الأقسام" : "Switch sections"}
+          {isAr ? "زوايا الكاميرا" : "Camera Views"}
         </span>
       </div>
     </div>

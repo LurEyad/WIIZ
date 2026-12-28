@@ -133,14 +133,14 @@ export const MODS: ModDefinition[] = [
   {
     id: "wiiz-character-editor",
     category: "gameplay",
-    name: { en: "Character Editor", ar: "محرر الشخصيات" },
+    name: { en: "Outfit Editor", ar: "محرر الأزياء" },
     tagline: {
-      en: "Sculpt face, body, hair, outfits & tattoos",
-      ar: "تعديل الوجه والجسم والشعر والملابس والوشوم",
+      en: "Every outfit, brand, hair, tattoo & 2,600+ characters",
+      ar: "جميع الأزياء والماركات والشعر والوشوم وأكثر من 2,600 شخصية",
     },
     description: {
-      en: "Live in-game character studio: sculpt facial features, adjust body build and muscle, customize hair, makeup, tattoos, and outfits, copy NPC looks, and save your favorite presets.",
-      ar: "استوديو متكامل لتعديل شكل شخصيتك داخل اللعبة: نحت ملامح الوجه، ضبط بنية الجسم والعضلات، تغيير الشعر واللحية والمكياج والوشوم، تجربة الملابس وحفظ القوالب الجاهزة.",
+      en: "Complete in-game Arabic outfit editor and character switcher: live preview while scrolling across 20 categories and 95 brands, smart clothing layering, auto-focus studio camera, hair, beards, tattoos, makeup, skin tones, and 2,600+ playable characters & animals with persistent saving.",
+      ar: "محرر أزياء ومبدّل شخصيات عربي متكامل داخل اللعبة: معاينة فورية أثناء التصفح عبر 20 تصنيفاً و95 ماركة، تراكب ذكي للملابس، كاميرا استوديو تلقائية لكل جزء من الجسم، الشعر واللحى والوشوم والمكياج وألوان البشرة، والتحوّل لأكثر من 2,600 شخصية وحيوان مع حفظ المظهر تلقائياً.",
     },
     artwork: "/mod-art/character-editor.webp",
     artPosition: "55% 42%",
@@ -150,8 +150,8 @@ export const MODS: ModDefinition[] = [
     accent: "orange",
     stats: [
       {
-        value: { en: "F5", ar: "F5" },
-        label: { en: "Open character editor", ar: "فتح محرر الشخصيات" },
+        value: { en: "F6", ar: "F6" },
+        label: { en: "Open outfit editor", ar: "فتح محرر الأزياء" },
         kind: "character_editor_controls",
       },
       {
