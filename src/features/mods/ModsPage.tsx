@@ -47,7 +47,7 @@ import { PoliceDrawer } from "./PoliceDrawer";
 import { CharacterEditorDrawer } from "./CharacterEditorDrawer";
 import { cn } from "@/lib/cn";
 
-const TOP_PORTS = ["VODKA", "LARP", "Mandy", "Victory"];
+const TOP_PORTS = ["VODKA", "Darner", "LARP", "Victory"];
 
 function formatSize(bytes: number): string {
   const mb = bytes / (1024 * 1024);
