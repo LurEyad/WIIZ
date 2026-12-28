@@ -21,9 +21,9 @@ import {
   CharacterEditorHeroControls,
   ContractorHeroControls,
   HustlingHeroControls,
+  MapHeroControls,
   OpenMenuShortcut,
   PandaMartHeroControls,
-  PoliceHeroControls,
   RentHeroControls,
 } from "@/components/ui/GamepadIcons";
 import { StatusDot, type Tone } from "@/components/ui/Status";
@@ -37,17 +37,12 @@ import type { LocalizationConfig, ModDefinition, ModInstallStatus } from "@/core
 import { MenuCustomizeDrawer } from "./MenuCustomizeDrawer";
 import { LocalizationDrawer } from "./LocalizationDrawer";
 import { FontPreviewModal } from "./FontPreviewModal";
-import { GitcInstallModal } from "./GitcInstallModal";
-import { GitcDetailsDrawer } from "./GitcDetailsDrawer";
-import { GitcRequirementsCard } from "./GitcRequirementsCard";
-import { CarsDrawer } from "./CarsDrawer";
 import { HustlingDrawer } from "./HustlingDrawer";
 import { GameplayModDrawer, type GameplayDrawerModId } from "./GameplayModDrawer";
-import { PoliceDrawer } from "./PoliceDrawer";
 import { CharacterEditorDrawer } from "./CharacterEditorDrawer";
 import { cn } from "@/lib/cn";
 
-const TOP_PORTS = ["VODKA", "Darner", "LARP", "Victory"];
+const TOP_PORTS = ["VODKA", "Darner", "Tequila", "LARP"];
 
 function formatSize(bytes: number): string {
   const mb = bytes / (1024 * 1024);
@@ -88,11 +83,8 @@ export function ModsPage() {
   const packages = useAppStore((s) => s.packages);
   const statuses = useAppStore((s) => s.statuses);
   const localization = useAppStore((s) => s.localization);
-  const gitcUplift = useAppStore((s) => s.gitcUplift);
-  const gitcUpdate = useAppStore((s) => s.gitcUpdate);
-  const gitcVerify = useAppStore((s) => s.gitcVerify);
-  const policeConfig = useAppStore((s) => s.policeConfig);
   const characterEditorConfig = useAppStore((s) => s.characterEditorConfig);
+  const mapConfig = useAppStore((s) => s.mapConfig);
   const fonts = useAppStore((s) => s.fonts);
   const locVerify = useAppStore((s) => s.locVerify);
   const busyModId = useAppStore((s) => s.busyModId);
@@ -108,49 +100,36 @@ export function ModsPage() {
   const customizeLocalization = useAppStore((s) => s.customizeLocalization);
   const uninstallLocalization = useAppStore((s) => s.uninstallLocalization);
   const verifyLocalization = useAppStore((s) => s.verifyLocalization);
-  const updateGitcUplift = useAppStore((s) => s.updateGitcUplift);
-  const uninstallGitcUplift = useAppStore((s) => s.uninstallGitcUplift);
-  const verifyGitcUplift = useAppStore((s) => s.verifyGitcUplift);
   const showToast = useAppStore((s) => s.showToast);
 
   const [selectedId, setSelectedId] = useState<string>(MODS[0].id);
   const [menuCustomizeOpen, setMenuCustomizeOpen] = useState(false);
-  const [carsDrawerOpen, setCarsDrawerOpen] = useState(false);
   const [hustlingDrawerOpen, setHustlingDrawerOpen] = useState(false);
-  const [policeDrawerOpen, setPoliceDrawerOpen] = useState(false);
   const [characterEditorDrawerOpen, setCharacterEditorDrawerOpen] = useState(false);
   const [gameplayDrawerModId, setGameplayDrawerModId] = useState<GameplayDrawerModId | null>(null);
   const [locDrawerOpen, setLocDrawerOpen] = useState(false);
   const [quickPreviewOpen, setQuickPreviewOpen] = useState(false);
-  const [gitcInstallOpen, setGitcInstallOpen] = useState(false);
-  const [gitcDrawerMode, setGitcDrawerMode] = useState<"details" | "customize" | null>(null);
 
   const selected = MODS.find((m) => m.id === selectedId) ?? MODS[0];
   const isLoc = selected.id === "wiiz-localization";
-  const isGitc = selected.id === "gitc-uplift";
-  const isCars = selected.id === "wiiz-cars";
   const isHustling = selected.id === "wiiz-hustling";
-  const isPolice = selected.id === "wiiz-police";
   const isCharacterEditor = selected.id === "wiiz-character-editor";
   const isExtraGameplay =
     selected.id === "wiiz-rent" ||
     selected.id === "wiiz-contractor" ||
-    selected.id === "wiiz-pandamart";
+    selected.id === "wiiz-pandamart" ||
+    selected.id === "wiiz-map";
   const meta = packages[selected.id];
   const verify = lastVerify[selected.id];
   const isBusy = busyModId === selected.id;
 
   const getModStatus = (mod: ModDefinition): ModInstallStatus => {
-    if (!mod.bundled) return "soon";
     if (busyModId === mod.id) return "installing";
     const remoteUpdate = appUpdates?.modUpdates?.[mod.id];
     if (mod.id === "wiiz-localization") {
       const base = localization?.status ?? "not_installed";
       if (base === "installed" && remoteUpdate) return "update_available";
       return base;
-    }
-    if (mod.id === "gitc-uplift") {
-      return gitcUplift?.status ?? "not_installed";
     }
     const base = statuses[mod.id]?.status ?? "not_installed";
     if (base === "installed" && remoteUpdate) return "update_available";
@@ -159,14 +138,10 @@ export function ModsPage() {
 
   const currentStatus = getModStatus(selected);
   const activeFont = fonts.find((f) => f.id === (localization?.config.fontId ?? "almarai")) ?? fonts[0];
-  const gitcExactSize = gitcUplift?.sizeBytes ?? gitcUpdate?.zipSize ?? null;
 
   const openCustomizeForSelected = () => {
-    if (isGitc) setGitcDrawerMode("customize");
-    else if (isLoc) setLocDrawerOpen(true);
-    else if (isCars) setCarsDrawerOpen(true);
+    if (isLoc) setLocDrawerOpen(true);
     else if (isHustling) setHustlingDrawerOpen(true);
-    else if (isPolice) setPoliceDrawerOpen(true);
     else if (isCharacterEditor) setCharacterEditorDrawerOpen(true);
     else if (isExtraGameplay) setGameplayDrawerModId(selected.id as GameplayDrawerModId);
     else setMenuCustomizeOpen(true);
@@ -179,10 +154,6 @@ export function ModsPage() {
    * - Non-customizable mods (e.g. Discord Status) install directly in one click.
    */
   const handleInstallClick = async () => {
-    if (isGitc) {
-      setGitcInstallOpen(true);
-      return;
-    }
     if (selected.customizable) {
       openCustomizeForSelected();
       return;
@@ -197,15 +168,6 @@ export function ModsPage() {
 
   /** Direct Update / Repair while keeping all user settings intact. */
   const handleUpdateOrRepair = async () => {
-    if (isGitc) {
-      try {
-        const rep = await updateGitcUplift();
-        showToast("ok", t("gitc.toasts.updated", { version: rep.installedVersion ?? "" }));
-      } catch (e) {
-        showToast("danger", String(e));
-      }
-      return;
-    }
     // If a newer remote version is published in catalog.json, download & apply it cleanly!
     const remoteUpdate = appUpdates?.modUpdates?.[selected.id];
     if (remoteUpdate && currentStatus === "update_available") {
@@ -235,10 +197,7 @@ export function ModsPage() {
 
   const handleUninstall = async () => {
     try {
-      if (isGitc) {
-        await uninstallGitcUplift();
-        showToast("ok", t("gitc.toasts.uninstalled"));
-      } else if (isLoc) {
+      if (isLoc) {
         await uninstallLocalization();
         showToast("ok", t("localization.toasts.uninstalled"));
       } else {
@@ -252,11 +211,7 @@ export function ModsPage() {
 
   const handleVerify = async () => {
     try {
-      if (isGitc) {
-        const res = await verifyGitcUplift();
-        if (res.intact) showToast("ok", t("mods.toasts.verifyOk"));
-        else showToast("danger", t("mods.toasts.verifyFailed"));
-      } else if (isLoc) {
+      if (isLoc) {
         const res = await verifyLocalization();
         if (res.intact) showToast("ok", t("mods.toasts.verifyOk"));
         else showToast("danger", t("mods.toasts.verifyFailed"));
@@ -289,8 +244,7 @@ export function ModsPage() {
     return st === "installed" || st === "update_available" || st === "broken";
   };
 
-  const availableMods = MODS.filter((m) => m.bundled);
-  const comingSoonMods = MODS.filter((m) => !m.bundled);
+  const availableMods = MODS;
   const installedMods = availableMods.filter(isModInstalled);
   const notInstalledMods = availableMods.filter((m) => !isModInstalled(m));
 
@@ -303,24 +257,24 @@ export function ModsPage() {
         type="button"
         onClick={() => setSelectedId(mod.id)}
         className={cn(
-          "group relative flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-start transition-all duration-150",
+          "group relative flex min-h-0 max-h-[82px] w-full flex-1 items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-start transition-all duration-150",
           active
             ? "border-accent/55 bg-raised shadow-[0_6px_20px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)]"
-            : "border-transparent bg-transparent hover:border-line/80 hover:bg-raised/60",
+            : "border-line/35 bg-raised/25 hover:border-line/80 hover:bg-raised/65",
         )}
       >
         {/* Active vertical indicator bar */}
         {active && (
           <span
             aria-hidden
-            className="absolute start-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full bg-gradient-to-b from-[#ff5e7a] via-[#f4723c] to-[#ffd166]"
+            className="absolute start-0 top-1/2 h-7 w-[3px] -translate-y-1/2 rounded-full bg-gradient-to-b from-[#ff5e7a] via-[#f4723c] to-[#ffd166]"
           />
         )}
 
         {/* Crisp artwork thumbnail */}
         <div
           className={cn(
-            "relative h-[38px] w-[58px] shrink-0 overflow-hidden rounded-lg border transition-all",
+            "relative h-[40px] w-[66px] shrink-0 overflow-hidden rounded-lg border transition-all",
             active ? "border-accent/45" : "border-white/10",
           )}
         >
@@ -333,8 +287,8 @@ export function ModsPage() {
               active
                 ? "scale-[1.04] brightness-100"
                 : installedGroup
-                  ? "brightness-[0.82] group-hover:scale-[1.05] group-hover:brightness-100"
-                  : "brightness-[0.65] saturate-[0.75] group-hover:scale-[1.05] group-hover:brightness-95 group-hover:saturate-100",
+                  ? "brightness-[0.84] group-hover:scale-[1.05] group-hover:brightness-100"
+                  : "brightness-[0.68] saturate-[0.78] group-hover:scale-[1.05] group-hover:brightness-95 group-hover:saturate-100",
             )}
             draggable={false}
           />
@@ -345,18 +299,14 @@ export function ModsPage() {
           <div className="flex items-center justify-between gap-2">
             <span
               className={cn(
-                "truncate text-[13.5px] font-extrabold leading-tight",
+                "truncate text-[14px] font-extrabold leading-snug",
                 active ? "text-fg" : installedGroup ? "text-fg/92" : "text-fg-soft group-hover:text-fg",
               )}
             >
               {l(mod.name)}
             </span>
 
-            {st === "soon" ? (
-              <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[9.5px] font-bold text-fg-muted">
-                {t("mods.comingSoon")}
-              </span>
-            ) : st === "update_available" ? (
+            {st === "update_available" ? (
               <span className="shrink-0 rounded-full bg-accent/18 px-1.5 py-0.5 text-[9.5px] font-extrabold text-accent">
                 {isAr ? "تحديث" : "Update"}
               </span>
@@ -372,7 +322,7 @@ export function ModsPage() {
               </span>
             )}
           </div>
-          <div className="mt-0.5 truncate text-[11px] font-medium text-fg-muted">
+          <div className="mt-0.5 truncate text-[11px] font-medium leading-tight text-fg-muted">
             {l(mod.tagline)}
           </div>
         </div>
@@ -388,27 +338,22 @@ export function ModsPage() {
       s.kind === "rent_controls" ||
       s.kind === "contractor_controls" ||
       s.kind === "pandamart_controls" ||
-      s.kind === "police_controls" ||
       s.kind === "character_editor_controls" ||
-      s.kind === "home_key",
+      s.kind === "map_controls",
   );
   const highlightStats = selected.stats.filter((s) => !s.kind);
 
   const activeVerifyOk =
-    (selected.bundled && !isLoc && !isGitc && verify?.intact) ||
-    (selected.bundled && isLoc && locVerify?.intact) ||
-    (selected.bundled && isGitc && gitcVerify?.intact);
+    (!isLoc && verify?.intact) || (isLoc && locVerify?.intact);
 
   const activeVerifyFail =
-    (selected.bundled && !isLoc && !isGitc && verify && !verify.intact) ||
-    (selected.bundled && isLoc && locVerify && !locVerify.intact) ||
-    (selected.bundled && isGitc && gitcVerify && !gitcVerify.intact);
+    (!isLoc && verify && !verify.intact) || (isLoc && locVerify && !locVerify.intact);
 
   return (
     <div className="relative flex h-full w-full overflow-hidden">
       {/* Start Column: Clean Mod Library */}
       <aside className="flex w-[320px] shrink-0 flex-col border-e border-line/70 bg-shell/55">
-        <div className="flex items-center justify-between border-b border-line/60 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-line/60 px-4 py-2.5">
           <div className="flex items-center gap-2">
             <Layers size={15} className="text-accent" />
             <span className="text-[13px] font-extrabold text-fg">
@@ -420,53 +365,42 @@ export function ModsPage() {
           </span>
         </div>
 
-        <div className="scroll-area flex-1 px-2.5 py-2">
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-3 py-2">
           {installedMods.length > 0 && (
-            <div className="mb-2.5">
-              <div className="mb-1 flex items-center justify-between px-2">
+            <div
+              className="flex min-h-0 flex-col"
+              style={{ flexGrow: installedMods.length, flexBasis: 0 }}
+            >
+              <div className="mb-1 flex shrink-0 items-center justify-between px-1.5">
                 <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-fg-muted rtl:tracking-normal">
                   <StatusDot tone="ok" />
                   {isAr ? "المثبّتة" : "Installed"}
                 </span>
                 <span className="text-[10.5px] font-bold text-ok">{installedMods.length}</span>
               </div>
-              <div className="flex flex-col gap-0.5">
+              <div className="flex min-h-0 flex-1 flex-col gap-1.5">
                 {installedMods.map((mod) => renderLibraryItem(mod, true))}
               </div>
             </div>
           )}
 
           {notInstalledMods.length > 0 && (
-            <div className={cn(installedMods.length > 0 && "border-t border-line/60 pt-2.5")}>
-              <div className="mb-1 flex items-center justify-between px-2">
+            <div
+              className={cn(
+                "flex min-h-0 flex-col",
+                installedMods.length > 0 && "border-t border-line/60 pt-2",
+              )}
+              style={{ flexGrow: notInstalledMods.length, flexBasis: 0 }}
+            >
+              <div className="mb-1 flex shrink-0 items-center justify-between px-1.5">
                 <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-fg-muted rtl:tracking-normal">
                   <StatusDot tone="idle" />
                   {isAr ? "غير مثبّتة" : "Available"}
                 </span>
                 <span className="text-[10.5px] font-bold text-fg-muted">{notInstalledMods.length}</span>
               </div>
-              <div className="flex flex-col gap-0.5">
+              <div className="flex min-h-0 flex-1 flex-col gap-1.5">
                 {notInstalledMods.map((mod) => renderLibraryItem(mod, false))}
-              </div>
-            </div>
-          )}
-
-          {comingSoonMods.length > 0 && (
-            <div
-              className={cn(
-                (installedMods.length > 0 || notInstalledMods.length > 0) &&
-                  "mt-2.5 border-t border-line/60 pt-2.5",
-              )}
-            >
-              <div className="mb-1 flex items-center justify-between px-2">
-                <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-fg-muted rtl:tracking-normal">
-                  <StatusDot tone="idle" />
-                  {t("mods.comingSoon")}
-                </span>
-                <span className="text-[10.5px] font-bold text-fg-muted">{comingSoonMods.length}</span>
-              </div>
-              <div className="flex flex-col gap-0.5 opacity-85">
-                {comingSoonMods.map((mod) => renderLibraryItem(mod, false))}
               </div>
             </div>
           )}
@@ -533,33 +467,12 @@ export function ModsPage() {
                   {t(`mods.status.${currentStatus}`)}
                 </span>
 
-                {meta && selected.bundled && !isGitc && (
+                {meta && (
                   <span
                     dir="ltr"
                     className="rounded-full border border-white/10 bg-black/45 px-2.5 py-1 text-[11px] font-bold text-fg-soft backdrop-blur-md"
                   >
                     {formatSize(meta.installedSize)}
-                  </span>
-                )}
-
-                {isGitc && selected.bundled && gitcExactSize !== null && gitcExactSize > 0 && (
-                  <span
-                    dir="ltr"
-                    className="rounded-full border border-white/10 bg-black/45 px-2.5 py-1 text-[11px] font-bold text-fg-soft backdrop-blur-md"
-                  >
-                    {formatSize(gitcExactSize)}
-                  </span>
-                )}
-
-                {isGitc && gitcUplift && (currentStatus === "installed" || currentStatus === "update_available") && (
-                  <span className="rounded-full border border-accent/30 bg-accent/14 px-2.5 py-1 text-[11px] font-bold text-accent backdrop-blur-md">
-                    {gitcUplift.currentSettings.userModified
-                      ? t("gitc.details.modifiedInGame")
-                      : gitcUplift.initialPreset
-                        ? t(`gitc.presets.${gitcUplift.initialPreset}.name`, {
-                            defaultValue: gitcUplift.initialPreset,
-                          })
-                        : "—"}
                   </span>
                 )}
 
@@ -605,11 +518,7 @@ export function ModsPage() {
                 <div className="mb-4 max-w-[440px]">
                   <div className="mb-1.5 flex items-center justify-between text-[12px] font-bold text-fg-soft">
                     <span>
-                      {isGitc
-                        ? t("gitc.installingProgress")
-                        : isLoc
-                          ? t("localization.installingProgress")
-                          : t("mods.installingProgress")}
+                      {isLoc ? t("localization.installingProgress") : t("mods.installingProgress")}
                     </span>
                     <span dir="ltr">{progress.percent}%</span>
                   </div>
@@ -624,12 +533,7 @@ export function ModsPage() {
 
               {/* Clean, Focused Action Bar */}
               <div className="flex flex-wrap items-center gap-2.5">
-                {!selected.bundled ? (
-                  <div className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-black/55 px-4 py-2.5 text-[12.5px] font-bold text-fg-soft backdrop-blur-md">
-                    <Sparkles size={14} className="shrink-0 text-accent" />
-                    <span>{t("mods.collectionPending")}</span>
-                  </div>
-                ) : !port?.valid ? (
+                {!port?.valid ? (
                   <>
                     <Button
                       variant="primary"
@@ -667,17 +571,6 @@ export function ModsPage() {
                         onClick={openCustomizeForSelected}
                       >
                         {t("mods.actions.customize")}
-                      </Button>
-                    )}
-
-                    {isGitc && (
-                      <Button
-                        variant="secondary"
-                        icon={<Info size={14} strokeWidth={2} />}
-                        disabled={isBusy}
-                        onClick={() => setGitcDrawerMode("details")}
-                      >
-                        {t("gitc.actions.details")}
                       </Button>
                     )}
 
@@ -736,26 +629,13 @@ export function ModsPage() {
                         {t("localization.fonts.preview")}
                       </Button>
                     )}
-                    {isGitc && (
-                      <Button
-                        variant="secondary"
-                        icon={<Info size={14} strokeWidth={2} />}
-                        disabled={isBusy}
-                        onClick={() => setGitcDrawerMode("details")}
-                      >
-                        {t("gitc.actions.details")}
-                      </Button>
-                    )}
                   </>
                 )}
               </div>
             </div>
           </section>
 
-          {/* 2. Frame Generation GPU Requirements Card (only when enabled) */}
-          {isGitc && selected.bundled && <GitcRequirementsCard />}
-
-          {/* 3. Clean 2-Card Bento Details Grid */}
+          {/* 2. Clean 2-Card Bento Details Grid */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Overview & Top Supported Ports Card */}
             <section
@@ -830,30 +710,19 @@ export function ModsPage() {
                         <ContractorHeroControls locale={locale} />
                       ) : controlStat.kind === "pandamart_controls" ? (
                         <PandaMartHeroControls locale={locale} />
-                      ) : controlStat.kind === "police_controls" ? (
-                        <PoliceHeroControls
-                          locale={locale}
-                          radioKey={policeConfig.radioKey}
-                          controllerChord={policeConfig.controllerChord}
-                        />
                       ) : controlStat.kind === "character_editor_controls" ? (
                         <CharacterEditorHeroControls
                           locale={locale}
                           editorKey={characterEditorConfig.editorKey}
                           padOpen={characterEditorConfig.padOpen}
                         />
-                      ) : controlStat.kind === "home_key" ? (
-                        <div className="flex flex-col gap-2">
-                          <span
-                            dir="ltr"
-                            className="inline-flex h-7 w-fit items-center justify-center rounded-lg border border-line bg-raised px-3 text-[12.5px] font-extrabold tracking-wide text-fg"
-                          >
-                            {l(controlStat.value)}
-                          </span>
-                          <span className="text-[12px] font-medium leading-relaxed text-fg-soft">
-                            {l(controlStat.label)}
-                          </span>
-                        </div>
+                      ) : controlStat.kind === "map_controls" ? (
+                        <MapHeroControls
+                          locale={locale}
+                          keyOpen={mapConfig.keyOpen}
+                          keyGps={mapConfig.keyGps}
+                          padOpen={mapConfig.padOpen}
+                        />
                       ) : null}
                     </div>
                   </div>
@@ -894,21 +763,13 @@ export function ModsPage() {
 
       {/* Drawers & Modals */}
       <MenuCustomizeDrawer open={menuCustomizeOpen} onClose={() => setMenuCustomizeOpen(false)} />
-      <CarsDrawer open={carsDrawerOpen} onClose={() => setCarsDrawerOpen(false)} />
       <HustlingDrawer open={hustlingDrawerOpen} onClose={() => setHustlingDrawerOpen(false)} />
-      <PoliceDrawer open={policeDrawerOpen} onClose={() => setPoliceDrawerOpen(false)} />
       <CharacterEditorDrawer
         open={characterEditorDrawerOpen}
         onClose={() => setCharacterEditorDrawerOpen(false)}
       />
       <GameplayModDrawer modId={gameplayDrawerModId} onClose={() => setGameplayDrawerModId(null)} />
       <LocalizationDrawer open={locDrawerOpen} onClose={() => setLocDrawerOpen(false)} />
-      <GitcInstallModal open={gitcInstallOpen} onClose={() => setGitcInstallOpen(false)} />
-      <GitcDetailsDrawer
-        open={gitcDrawerMode !== null}
-        initialMode={gitcDrawerMode ?? "details"}
-        onClose={() => setGitcDrawerMode(null)}
-      />
       <FontPreviewModal
         open={quickPreviewOpen}
         fonts={fonts}

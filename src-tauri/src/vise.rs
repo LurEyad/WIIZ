@@ -16,6 +16,7 @@ pub const RENT_MOD_ID: &str = "wiiz-rent";
 pub const CONTRACTOR_MOD_ID: &str = "wiiz-contractor";
 pub const PANDAMART_MOD_ID: &str = "wiiz-pandamart";
 pub const CHARACTER_EDITOR_MOD_ID: &str = "wiiz-character-editor";
+pub const MAP_MOD_ID: &str = "wiiz-map";
 
 /// All gameplay mods managed on top of the shared VISE Core runtime.
 pub const VISE_GAMEPLAY_MOD_IDS: &[&str] = &[
@@ -24,6 +25,7 @@ pub const VISE_GAMEPLAY_MOD_IDS: &[&str] = &[
     CONTRACTOR_MOD_ID,
     PANDAMART_MOD_ID,
     CHARACTER_EDITOR_MOD_ID,
+    MAP_MOD_ID,
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -78,6 +80,35 @@ impl Default for PandaMartConfig {
     fn default() -> Self {
         Self {
             language: "ar".to_string(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MapConfig {
+    pub language: String, // "ar" | "en"
+    pub key_open: String, // default "N"
+    pub key_mark: String, // default "J"
+    pub key_gps: String,  // default "G"
+    #[serde(default = "default_true")]
+    pub pad_open: bool,   // default true (L1 + D-Pad Right)
+    #[serde(default)]
+    pub range_m: i32,     // 0 | 3000 | 1500 | 500
+    #[serde(default = "default_true")]
+    pub hide_found: bool, // default true
+}
+
+impl Default for MapConfig {
+    fn default() -> Self {
+        Self {
+            language: "ar".to_string(),
+            key_open: "N".to_string(),
+            key_mark: "J".to_string(),
+            key_gps: "G".to_string(),
+            pad_open: true,
+            range_m: 0,
+            hide_found: true,
         }
     }
 }
@@ -176,6 +207,8 @@ struct ViseInstallRecord {
     neutralized_files: HashMap<String, String>,
     #[serde(default)]
     created_files: Vec<String>,
+    #[serde(default)]
+    shared_files: Vec<String>,
 }
 
 pub fn is_vise_mod(mod_id: &str) -> bool {
@@ -185,6 +218,11 @@ pub fn is_vise_mod(mod_id: &str) -> bool {
 pub fn vise_root_for(port: &PortInfo) -> PathBuf {
     if let Some(ref dir) = port.loader_dir {
         PathBuf::from(dir)
+    } else if port.kind == PortKind::Shadder {
+        Path::new(&port.mods_dir)
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| PathBuf::from(&port.root_path))
     } else {
         PathBuf::from(&port.root_path)
     }
@@ -195,6 +233,7 @@ pub fn port_supports_vise(port: &PortInfo) -> bool {
         && matches!(
             port.kind,
             PortKind::Vodka
+                | PortKind::Tequila
                 | PortKind::Darner
                 | PortKind::Whiskey
                 | PortKind::Larp
@@ -365,6 +404,9 @@ pub fn load_pandamart_config() -> PandaMartConfig {
 }
 pub fn load_character_editor_config() -> CharacterEditorConfig {
     load_json_prefs("wardrobe_prefs.json")
+}
+pub fn load_map_config() -> MapConfig {
+    load_json_prefs("map_prefs.json")
 }
 
 #[allow(dead_code)]
@@ -593,6 +635,57 @@ pub fn save_pandamart_settings(
     Ok(cfg.clone())
 }
 
+pub fn write_map_cfg(port: &PortInfo, cfg: &MapConfig) -> Result<PathBuf, String> {
+    let lib_dir = vise_root_for(port).join("scripts").join("lib");
+    fs::create_dir_all(&lib_dir).map_err(|e| format!("Failed to create scripts/lib: {e}"))?;
+    let lang = if cfg.language.eq_ignore_ascii_case("en") { "en" } else { "ar" };
+    let vk_open = key_name_to_vk(&cfg.key_open);
+    let vk_mark = key_name_to_vk(&cfg.key_mark);
+    let vk_gps = key_name_to_vk(&cfg.key_gps);
+    let range_m = match cfg.range_m {
+        3000 | 1500 | 500 => cfg.range_m,
+        _ => 0,
+    };
+    let lua = format!(
+        "-- Managed by Wiiz Launcher (Wiiz Interactive Map settings)\n\
+return {{\n\
+\tlang = \"{lang}\",\n\
+\tkey_open = 0x{vk_open:02X},\n\
+\tkey_mark = 0x{vk_mark:02X},\n\
+\tkey_gps = 0x{vk_gps:02X},\n\
+\tpad_open = {},\n\
+\trange_m = {range_m},\n\
+\thide_found = {},\n\
+}}\n",
+        cfg.pad_open, cfg.hide_found
+    );
+    let p = lib_dir.join("wiiz_map_cfg.luau");
+    fs::write(&p, lua).map_err(|e| format!("Failed to write wiiz_map_cfg.luau: {e}"))?;
+    Ok(p)
+}
+
+pub fn save_map_settings(port: Option<&PortInfo>, cfg: &MapConfig) -> Result<MapConfig, String> {
+    let mut norm = cfg.clone();
+    norm.language = if cfg.language.eq_ignore_ascii_case("en") {
+        "en".to_string()
+    } else {
+        "ar".to_string()
+    };
+    norm.range_m = match cfg.range_m {
+        3000 | 1500 | 500 => cfg.range_m,
+        _ => 0,
+    };
+    save_json_prefs("map_prefs.json", &norm)?;
+    if let Some(p) = port {
+        if let Ok(st) = inspect_vise_mod_status(p, MAP_MOD_ID) {
+            if st.status == "installed" || st.status == "update_available" {
+                write_map_cfg(p, &norm)?;
+            }
+        }
+    }
+    Ok(norm)
+}
+
 fn is_mutable_config_file(archive_path: &str) -> bool {
     archive_path.ends_with("_cfg.luau")
         || archive_path.eq_ignore_ascii_case("plugins/phonemod.ini")
@@ -642,6 +735,45 @@ fn backup_file_once(
     Ok(())
 }
 
+fn write_atomic(target: &Path, bytes: &[u8]) -> Result<(), String> {
+    if let Some(parent) = target.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("Failed to create folder {}: {e}", parent.display()))?;
+    }
+    let tmp = target.with_extension("wiiz_tmp");
+    fs::write(&tmp, bytes)
+        .and_then(|_| fs::rename(&tmp, target))
+        .map_err(|e| {
+            let _ = fs::remove_file(&tmp);
+            format!(
+                "Could not write {} (close the game if it is currently running): {e}",
+                target.display()
+            )
+        })
+}
+
+fn rollback_written(
+    written: &[PathBuf],
+    session_backups: &HashMap<String, String>,
+    previously_owned: &HashSet<String>,
+) {
+    for tp in written.iter().rev() {
+        let k = tp.to_string_lossy().to_string();
+        if let Some(bak) = session_backups.get(&k) {
+            let bp = Path::new(bak);
+            if bp.is_file() {
+                if let Some(parent) = tp.parent() {
+                    let _ = fs::create_dir_all(parent);
+                }
+                let _ = fs::copy(bp, tp);
+                let _ = fs::remove_file(bp);
+            }
+        } else if !previously_owned.contains(&k.to_ascii_lowercase()) {
+            let _ = fs::remove_file(tp);
+        }
+    }
+}
+
 fn write_merged_vise_ini(
     port: &PortInfo,
     backup_root: &Path,
@@ -650,9 +782,10 @@ fn write_merged_vise_ini(
 ) -> Result<(), String> {
     let ini_path = vise_root_for(port).join("vise.ini");
     let key = ini_path.to_string_lossy().to_string();
-    if ini_path.is_file() {
+    let wiiz_created = created_files.iter().any(|p| p.eq_ignore_ascii_case(&key));
+    if ini_path.is_file() && !wiiz_created {
         backup_file_once(backup_root, &ini_path, "vise.ini", backups)?;
-    } else if !created_files.iter().any(|p| p.eq_ignore_ascii_case(&key)) {
+    } else if !wiiz_created {
         created_files.push(key);
     }
 
@@ -669,8 +802,7 @@ enable_luau_watch = true\n\
 update_reminder = false\n\
 max_source_bytes = 262144\n";
 
-    fs::write(&ini_path, content).map_err(|e| format!("Failed to write vise.ini: {e}"))?;
-    Ok(())
+    write_atomic(&ini_path, content.as_bytes())
 }
 
 /// Ensures the shared Arabic-enabled VISE Core runtime is installed cleanly alongside
@@ -679,6 +811,7 @@ pub fn ensure_vise_core_installed(port: &PortInfo) -> Result<(), String> {
     if !port_supports_vise(port) {
         return Err("Selected port does not support VISE script mods.".to_string());
     }
+    crate::port::ensure_port_dirs(port)?;
     let pkg = get_embedded_package(VISE_CORE_MOD_ID)?;
     let existing = load_record(port, VISE_CORE_MOD_ID);
     let vise_root = vise_root_for(port);
@@ -710,6 +843,9 @@ pub fn ensure_vise_core_installed(port: &PortInfo) -> Result<(), String> {
     let mut archive = zip::ZipArchive::new(Cursor::new(pkg.payload_zip.as_ref()))
         .map_err(|e| format!("Corrupted embedded VISE core archive: {e}"))?;
     let mut owned_files = Vec::with_capacity(pkg.manifest.files.len());
+    let shared_files: Vec<String> = Vec::new();
+    let mut written_this_run: Vec<PathBuf> = Vec::new();
+    let mut session_backups: HashMap<String, String> = HashMap::new();
 
     for entry in &pkg.manifest.files {
         let target = map_vise_target(port, &entry.archive_path)?;
@@ -720,7 +856,9 @@ pub fn ensure_vise_core_installed(port: &PortInfo) -> Result<(), String> {
         // - On native-mods ports (`loader_dir.is_none()`, e.g. Darner / Victory / MiniXS / SHADDER),
         //   `mods/ViseLoader.dll` is loaded natively by the port, so NEVER drop `xinput1_4.dll`.
         // - If `xinput1_4.dll` already exists on disk and is NOT owned by VISE (for example,
-        //   owned by WiizMenu / WiizArabic ViceHook loader), NEVER overwrite it!
+        //   owned by WiizMenu / WiizArabic ViceHook loader), NEVER overwrite it. When the last
+        //   ViceHook mod is uninstalled, `ensure_vise_loader_after_other_uninstall` automatically
+        //   swaps in VISE's own `xinput1_4.dll` and adds it to `wiiz-vise-core.owned_files`.
         if entry.archive_path.eq_ignore_ascii_case("xinput1_4.dll")
             && (port.loader_dir.is_none()
                 || protected.contains(&target_lc)
@@ -729,35 +867,47 @@ pub fn ensure_vise_core_installed(port: &PortInfo) -> Result<(), String> {
             continue;
         }
 
-        if let Some(parent) = target.parent() {
-            fs::create_dir_all(parent)
-                .map_err(|e| format!("Failed to create folder {}: {e}", parent.display()))?;
+        let step: Result<String, String> = (|| {
+            let mut zf = archive
+                .by_name(&entry.archive_path)
+                .map_err(|_| format!("Missing {} in VISE core archive", entry.archive_path))?;
+            let mut bytes = Vec::with_capacity(zf.size() as usize);
+            zf.read_to_end(&mut bytes)
+                .map_err(|e| format!("Failed reading {}: {e}", entry.archive_path))?;
+
+            let digest = sha256_bytes(&bytes);
+            if !digest.eq_ignore_ascii_case(&entry.sha256) {
+                return Err(format!("Checksum mismatch for VISE file {}", entry.archive_path));
+            }
+
+            if target.is_file() && !previously_owned.contains(&target_lc) {
+                let had = backups.contains_key(&target_key);
+                backup_file_once(&backup_root, &target, &entry.archive_path, &mut backups)?;
+                if !had {
+                    if let Some(b) = backups.get(&target_key) {
+                        session_backups.insert(target_key.clone(), b.clone());
+                    }
+                }
+            }
+
+            write_atomic(&target, &bytes)?;
+            Ok(digest)
+        })();
+
+        match step {
+            Ok(digest) => {
+                written_this_run.push(target);
+                owned_files.push(OwnedFile {
+                    archive_path: entry.archive_path.clone(),
+                    target_path: target_key,
+                    sha256: digest,
+                });
+            }
+            Err(err) => {
+                rollback_written(&written_this_run, &session_backups, &previously_owned);
+                return Err(err);
+            }
         }
-
-        let mut zf = archive
-            .by_name(&entry.archive_path)
-            .map_err(|_| format!("Missing {} in VISE core archive", entry.archive_path))?;
-        let mut bytes = Vec::with_capacity(zf.size() as usize);
-        zf.read_to_end(&mut bytes)
-            .map_err(|e| format!("Failed reading {}: {e}", entry.archive_path))?;
-
-        let digest = sha256_bytes(&bytes);
-        if !digest.eq_ignore_ascii_case(&entry.sha256) {
-            return Err(format!("Checksum mismatch for VISE file {}", entry.archive_path));
-        }
-
-        if target.is_file() && !previously_owned.contains(&target_lc) {
-            backup_file_once(&backup_root, &target, &entry.archive_path, &mut backups)?;
-        }
-
-        fs::write(&target, &bytes)
-            .map_err(|e| format!("Failed to write {}: {e}", target.display()))?;
-
-        owned_files.push(OwnedFile {
-            archive_path: entry.archive_path.clone(),
-            target_path: target_key,
-            sha256: digest,
-        });
     }
 
     // Automatically neutralize known conflicting VISE plugins if the user had installed
@@ -784,24 +934,47 @@ pub fn ensure_vise_core_installed(port: &PortInfo) -> Result<(), String> {
         }
     }
 
-    write_merged_vise_ini(port, &backup_root, &mut backups, &mut created_files)?;
+    // Remove legacy Ayla interactive map test plugin if present from an older local build.
+    let ayla_asi = vise_root.join("plugins").join("Ayla.asi");
+    if ayla_asi.is_file() {
+        let _ = fs::remove_file(&ayla_asi);
+    }
+    let ayla_dir = vise_root.join("plugins").join("Ayla");
+    if ayla_dir.is_dir() {
+        let _ = fs::remove_dir_all(&ayla_dir);
+    }
 
-    // For Darner: ensure `DARNER_MODS=1` in `%LOCALAPPDATA%\darner\darner-settings.txt`
-    // so `mods/ViseLoader.dll` loads even if the user installs VISE mods without WiizMenu.
-    if port.kind == PortKind::Darner {
-        if let Some(ref home) = port.darner_home {
-            let mut created_ds: Option<String> = None;
-            crate::installer::enable_darner_mods(
-                Path::new(home),
-                &backup_root,
-                &mut backups,
-                &mut created_ds,
-            )?;
-            if let Some(ds_path) = created_ds {
-                if !created_files.iter().any(|p| p.eq_ignore_ascii_case(&ds_path)) {
-                    created_files.push(ds_path);
+    if let Err(e) = write_merged_vise_ini(port, &backup_root, &mut backups, &mut created_files) {
+        rollback_written(&written_this_run, &session_backups, &previously_owned);
+        return Err(e);
+    }
+
+    // Ensure port-level mod loading (`DARNER_MODS=1` / `LARP_NO_MODS=0`) via centralized config manager.
+    if let Err(e) = crate::installer::ensure_port_mods_enabled(port) {
+        rollback_written(&written_this_run, &session_backups, &previously_owned);
+        return Err(e);
+    }
+
+    // Clean up any stale files owned by an older version of wiiz-vise-core.
+    if let Some(ref prev_rec) = existing {
+        let new_set: HashSet<String> = owned_files
+            .iter()
+            .map(|f| f.target_path.to_ascii_lowercase())
+            .collect();
+        let mut stale = Vec::new();
+        for old_f in &prev_rec.owned_files {
+            let lc = old_f.target_path.to_ascii_lowercase();
+            if !new_set.contains(&lc) && !protected.contains(&lc) {
+                let p = PathBuf::from(&old_f.target_path);
+                if p.is_file() {
+                    let _ = fs::remove_file(&p);
                 }
+                stale.push(p);
             }
+        }
+        if !stale.is_empty() {
+            prune_empty_dirs(&stale, &vise_root);
+            prune_empty_dirs(&stale, Path::new(&port.mods_dir));
         }
     }
 
@@ -815,7 +988,63 @@ pub fn ensure_vise_core_installed(port: &PortInfo) -> Result<(), String> {
         backups,
         neutralized_files: neutralized,
         created_files,
+        shared_files,
     };
+    save_record(port, &rec)?;
+    Ok(())
+}
+
+/// Called after another non-VISE mod (e.g. Wiiz Menu or Localization) is uninstalled.
+/// If VISE Core is still active on a loader port (`VODKA` / `Tequila` / `LARP`) and
+/// `xinput1_4.dll` was just removed, immediately deploys VISE's `xinput1_4.dll` so
+/// remaining VISE mods keep working seamlessly.
+pub(crate) fn ensure_vise_loader_after_other_uninstall(port: &PortInfo) -> Result<(), String> {
+    let Some(ref loader_dir) = port.loader_dir else {
+        return Ok(());
+    };
+    let Some(mut rec) = load_record(port, VISE_CORE_MOD_ID) else {
+        return Ok(());
+    };
+    let xi_path = Path::new(loader_dir).join("xinput1_4.dll");
+    if xi_path.is_file() {
+        return Ok(());
+    }
+    let pkg = get_embedded_package(VISE_CORE_MOD_ID)?;
+    let Some(entry) = pkg
+        .manifest
+        .files
+        .iter()
+        .find(|e| e.archive_path.eq_ignore_ascii_case("xinput1_4.dll"))
+    else {
+        return Ok(());
+    };
+    let mut archive = zip::ZipArchive::new(Cursor::new(pkg.payload_zip.as_ref()))
+        .map_err(|e| format!("Corrupted VISE core archive: {e}"))?;
+    let mut zf = archive
+        .by_name(&entry.archive_path)
+        .map_err(|_| "Missing xinput1_4.dll in VISE core archive".to_string())?;
+    let mut bytes = Vec::with_capacity(zf.size() as usize);
+    zf.read_to_end(&mut bytes)
+        .map_err(|e| format!("Failed reading xinput1_4.dll: {e}"))?;
+    let digest = sha256_bytes(&bytes);
+    if !digest.eq_ignore_ascii_case(&entry.sha256) {
+        return Err("Checksum mismatch for VISE xinput1_4.dll".to_string());
+    }
+    write_atomic(&xi_path, &bytes)?;
+    let xi_str = xi_path.to_string_lossy().to_string();
+    if !rec
+        .owned_files
+        .iter()
+        .any(|f| f.target_path.eq_ignore_ascii_case(&xi_str))
+    {
+        rec.owned_files.push(OwnedFile {
+            archive_path: entry.archive_path.clone(),
+            target_path: xi_str.clone(),
+            sha256: digest,
+        });
+    }
+    rec.shared_files
+        .retain(|p| !p.eq_ignore_ascii_case(&xi_str));
     save_record(port, &rec)?;
     Ok(())
 }
@@ -852,7 +1081,7 @@ fn prune_empty_dirs(paths: &[PathBuf], stop_root: &Path) {
     }
 }
 
-fn uninstall_vise_core_if_unused(port: &PortInfo, exclude_mod_id: &str) -> Result<(), String> {
+pub(crate) fn uninstall_vise_core_if_unused(port: &PortInfo, exclude_mod_id: &str) -> Result<(), String> {
     if any_other_vise_mod_installed(port, exclude_mod_id) {
         return Ok(());
     }
@@ -886,7 +1115,8 @@ fn uninstall_vise_core_if_unused(port: &PortInfo, exclude_mod_id: &str) -> Resul
     }
 
     // Restore vise.ini backup or remove Wiiz-created vise.ini
-    let ini_path = PathBuf::from(&rec.vise_root).join("vise.ini");
+    let vise_root = PathBuf::from(&rec.vise_root);
+    let ini_path = vise_root.join("vise.ini");
     let ini_key = ini_path.to_string_lossy().to_string();
     if let Some(bak) = rec.backups.get(&ini_key) {
         let bp = Path::new(bak);
@@ -904,6 +1134,45 @@ fn uninstall_vise_core_if_unused(port: &PortInfo, exclude_mod_id: &str) -> Resul
         touched.push(ini_path);
     }
 
+    // Remove Wiiz-generated phone folder config and VISE runtime logs when VISE Core is fully removed
+    let folder_cfg = vise_root.join("scripts").join("lib").join("wiiz_folder_cfg.luau");
+    if folder_cfg.is_file() {
+        let _ = fs::remove_file(&folder_cfg);
+        touched.push(folder_cfg);
+    }
+    for log_name in ["vise.log", "vise_core.log", "vise.old.log"] {
+        let lp = vise_root.join(log_name);
+        if lp.is_file() {
+            let _ = fs::remove_file(&lp);
+            touched.push(lp);
+        }
+    }
+
+    // Restore any legacy darner-settings.txt / Play-*.cmd backups if no other mods remain
+    let others_remain =
+        crate::installer::any_other_mod_installed_on_port(port, &[VISE_CORE_MOD_ID, exclude_mod_id]);
+    if !others_remain {
+        for (target_str, bak_str) in &rec.backups {
+            let lc = target_str.to_ascii_lowercase();
+            if lc.ends_with("darner-settings.txt") || lc.ends_with(".cmd") || lc.ends_with(".bat") {
+                let bp = Path::new(bak_str);
+                let tp = Path::new(target_str);
+                if bp.is_file() {
+                    let _ = fs::copy(bp, tp);
+                    let _ = fs::remove_file(bp);
+                }
+            }
+        }
+        for created in &rec.created_files {
+            if created.to_ascii_lowercase().ends_with("darner-settings.txt") {
+                let p = Path::new(created);
+                if p.is_file() {
+                    let _ = fs::remove_file(p);
+                }
+            }
+        }
+    }
+
     // Restore any neutralized files (e.g. pre-existing user vise-mnk.asi / vise-menu.asi)
     for (orig, bak) in &rec.neutralized_files {
         let bp = Path::new(bak);
@@ -917,13 +1186,18 @@ fn uninstall_vise_core_if_unused(port: &PortInfo, exclude_mod_id: &str) -> Resul
         }
     }
 
-    prune_empty_dirs(&touched, Path::new(&rec.vise_root));
+    prune_empty_dirs(&touched, &vise_root);
+    prune_empty_dirs(&touched, Path::new(&rec.mods_dir));
     if let Ok(rp) = record_path_for(port, VISE_CORE_MOD_ID) {
         let _ = fs::remove_file(rp);
     }
     if let Ok(bdir) = backups_dir(&format!("{}__{VISE_CORE_MOD_ID}", port.port_key)) {
         let _ = fs::remove_dir_all(bdir);
     }
+    let _ = crate::installer::maybe_restore_port_mods_config(
+        port,
+        &[VISE_CORE_MOD_ID, exclude_mod_id],
+    );
     Ok(())
 }
 
@@ -944,11 +1218,16 @@ pub fn inspect_vise_mod_status(port: &PortInfo, mod_id: &str) -> Result<ModStatu
         }
     }
 
-    let core_ready = vise_root_for(port).join("vise_core.dll").is_file()
-        && vise_root_for(port)
-            .join("plugins")
-            .join("vise-luau.asi")
-            .is_file();
+    let vise_root = vise_root_for(port);
+    let loader_ready = port
+        .loader_dir
+        .as_deref()
+        .map(|ld| Path::new(ld).join("xinput1_4.dll").is_file())
+        .unwrap_or(true);
+    let core_ready = vise_root.join("vise_core.dll").is_file()
+        && vise_root.join("plugins").join("vise-luau.asi").is_file()
+        && Path::new(&port.mods_dir).join("ViseLoader.dll").is_file()
+        && loader_ready;
 
     let mut status = if present == 0 && rec.is_none() {
         "not_installed"
@@ -964,11 +1243,21 @@ pub fn inspect_vise_mod_status(port: &PortInfo, mod_id: &str) -> Result<ModStatu
         .zip(get_embedded_package(VISE_CORE_MOD_ID).ok())
         .is_some_and(|(r, p)| r.version != p.manifest.version);
 
-    if status == "installed"
-        && (rec
-            .as_ref()
-            .is_some_and(|r| r.version != pkg.manifest.version)
-            || core_outdated)
+    let mod_outdated = rec
+        .as_ref()
+        .is_some_and(|r| r.version != pkg.manifest.version);
+
+    // If an embedded update added new files to this VISE mod, existing intact installs
+    // should show "update_available" instead of red "broken".
+    let prev_owned_intact = rec.as_ref().is_some_and(|r| {
+        !r.owned_files.is_empty()
+            && r.owned_files
+                .iter()
+                .all(|f| is_mutable_config_file(&f.archive_path) || Path::new(&f.target_path).is_file())
+    });
+
+    if (status == "installed" || (status == "broken" && core_ready && prev_owned_intact))
+        && (mod_outdated || core_outdated)
     {
         status = "update_available";
     }
@@ -1011,6 +1300,36 @@ pub fn verify_vise_mod(port: &PortInfo, mod_id: &str) -> Result<VerifyReport, St
         match sha256_file(&target) {
             Ok(hash) if hash.eq_ignore_ascii_case(&entry.sha256) => ok += 1,
             _ => modified += 1,
+        }
+    }
+
+    // Also verify critical shared VISE Core runtime files so damaged core DLLs are caught immediately.
+    if let Ok(core_pkg) = get_embedded_package(VISE_CORE_MOD_ID) {
+        let critical_core = [
+            "vise_core.dll",
+            "mods/ViseLoader.dll",
+            "plugins/vise-luau.asi",
+            "plugins/vise-textures.asi",
+            "plugins/vise-vfs.asi",
+            "scripts/wiiz_hud_renderer.luau",
+        ];
+        for entry in &core_pkg.manifest.files {
+            if !critical_core
+                .iter()
+                .any(|c| entry.archive_path.eq_ignore_ascii_case(c))
+            {
+                continue;
+            }
+            total += 1;
+            let target = map_vise_target(port, &entry.archive_path)?;
+            if !target.is_file() {
+                missing += 1;
+                continue;
+            }
+            match sha256_file(&target) {
+                Ok(hash) if hash.eq_ignore_ascii_case(&entry.sha256) => ok += 1,
+                _ => modified += 1,
+            }
         }
     }
 
@@ -1207,8 +1526,7 @@ pub fn install_vise_mod(
                     }
                 }
             }
-            fs::write(&target, &bytes)
-                .map_err(|e| format!("Failed writing {}: {e}", target.display()))?;
+            write_atomic(&target, &bytes)?;
             Ok(digest)
         })();
 
@@ -1223,18 +1541,7 @@ pub fn install_vise_mod(
             }
             Err(err) => {
                 // Rollback partial install cleanly
-                for tp in written_this_run.iter().rev() {
-                    let k = tp.to_string_lossy().to_string();
-                    if let Some(bak) = session_backups.get(&k) {
-                        let bp = Path::new(bak);
-                        if bp.is_file() {
-                            let _ = fs::copy(bp, tp);
-                            let _ = fs::remove_file(bp);
-                        }
-                    } else if !previously_owned.contains(&k.to_ascii_lowercase()) {
-                        let _ = fs::remove_file(tp);
-                    }
-                }
+                rollback_written(&written_this_run, &session_backups, &previously_owned);
                 let _ = uninstall_vise_core_if_unused(port, mod_id);
                 return Err(err);
             }
@@ -1254,34 +1561,107 @@ pub fn install_vise_mod(
         }
     }
 
-    // Write live mod configuration (language + hotkeys + options)
+    let shared_files: Vec<String> = Vec::new();
+    let vise_root = vise_root_for(port);
+
+    // Write live mod configuration (language + hotkeys + options) and track generated files
+    let push_created = |list: &mut Vec<String>, p: &Path| {
+        let s = p.to_string_lossy().to_string();
+        if !list.iter().any(|x| x.eq_ignore_ascii_case(&s)) {
+            list.push(s);
+        }
+    };
+
     match mod_id {
         HUSTLING_MOD_ID => {
             let cfg = load_hustling_config();
             let cfg_path = write_hustling_cfg(port, &cfg)?;
-            let cfg_key = cfg_path.to_string_lossy().to_string();
-            if !created_files.iter().any(|p| p.eq_ignore_ascii_case(&cfg_key)) {
-                created_files.push(cfg_key);
-            }
+            push_created(&mut created_files, &cfg_path);
         }
         RENT_MOD_ID => {
             let cfg = load_rent_config();
-            let _ = write_rent_cfg(port, &cfg)?;
+            if let Ok(cfg_path) = write_rent_cfg(port, &cfg) {
+                push_created(&mut created_files, &cfg_path);
+            }
         }
         CONTRACTOR_MOD_ID => {
             let cfg = load_contractor_config();
-            let _ = write_contractor_cfg(port, &cfg)?;
+            if let Ok(cfg_path) = write_contractor_cfg(port, &cfg) {
+                push_created(&mut created_files, &cfg_path);
+            }
         }
         PANDAMART_MOD_ID => {
             let cfg = load_pandamart_config();
             apply_pandamart_cfg(port, &cfg)?;
+            push_created(&mut created_files, &vise_root.join("plugins").join("phonemod.ini"));
+            push_created(
+                &mut created_files,
+                &vise_root.join("plugins").join("lang").join("en-US.tsv"),
+            );
         }
         CHARACTER_EDITOR_MOD_ID => {
             cleanup_legacy_modmee(port);
+            // Ensure mods/ViceHook.dll is available so WiizWardrobe.asi works even standalone
+            // without WiizMenu or Localization installed!
+            let mods_vh = Path::new(&port.mods_dir).join("ViceHook.dll");
+            if !mods_vh.is_file() {
+                if let Ok(vh_bytes) = crate::packages::extract_embedded_menu_file("mods/ViceHook.dll") {
+                    if write_atomic(&mods_vh, &vh_bytes).is_ok() {
+                        owned_files.push(OwnedFile {
+                            archive_path: "mods/ViceHook.dll".to_string(),
+                            target_path: mods_vh.to_string_lossy().to_string(),
+                            sha256: sha256_bytes(&vh_bytes),
+                        });
+                    }
+                }
+            } else if let Ok(live_hash) = sha256_file(&mods_vh) {
+                owned_files.push(OwnedFile {
+                    archive_path: "mods/ViceHook.dll".to_string(),
+                    target_path: mods_vh.to_string_lossy().to_string(),
+                    sha256: live_hash,
+                });
+            }
             let cfg = load_character_editor_config();
             let _ = write_character_editor_ini(port, &cfg)?;
         }
+        MAP_MOD_ID => {
+            // Remove stray build_map_data.py from an older local build if present
+            for dir in [&vise_root, Path::new(&port.root_path)] {
+                let stray = dir.join("build_map_data.py");
+                if stray.is_file() {
+                    let _ = fs::remove_file(&stray);
+                }
+            }
+            let cfg = load_map_config();
+            if let Ok(cfg_path) = write_map_cfg(port, &cfg) {
+                push_created(&mut created_files, &cfg_path);
+            }
+        }
         _ => {}
+    }
+
+    // Clean up any stale files from an older version of this same VISE mod (orphan scripts/assets).
+    if let Some(ref prev_rec) = existing {
+        let new_set: HashSet<String> = owned_files
+            .iter()
+            .map(|f| f.target_path.to_ascii_lowercase())
+            .collect();
+        let protected = other_mods_protected_paths(port, mod_id);
+        let mut stale = Vec::new();
+        for old_f in &prev_rec.owned_files {
+            let lc = old_f.target_path.to_ascii_lowercase();
+            if !new_set.contains(&lc) && !protected.contains(&lc) {
+                let p = PathBuf::from(&old_f.target_path);
+                if p.is_file() {
+                    let _ = fs::remove_file(&p);
+                }
+                stale.push(p);
+            }
+        }
+        if !stale.is_empty() {
+            prune_empty_dirs(&stale, &vise_root);
+            prune_empty_dirs(&stale, Path::new(&port.mods_dir));
+        }
     }
 
     let rec = ViseInstallRecord {
@@ -1289,11 +1669,12 @@ pub fn install_vise_mod(
         version: pkg.manifest.version,
         port_root: port.root_path.clone(),
         mods_dir: port.mods_dir.clone(),
-        vise_root: vise_root_for(port).to_string_lossy().to_string(),
+        vise_root: vise_root.to_string_lossy().to_string(),
         owned_files,
         backups,
         neutralized_files: HashMap::new(),
         created_files,
+        shared_files,
     };
     save_record(port, &rec)?;
     let _ = sync_phone_folder_cfg(port);
@@ -1392,12 +1773,20 @@ pub fn uninstall_vise_mod(port: &PortInfo, mod_id: &str) -> Result<ModStatusRepo
         }
     }
 
-    prune_empty_dirs(&touched, &vise_root);
-    prune_empty_dirs(&touched, Path::new(&port.mods_dir));
-
     if mod_id == CHARACTER_EDITOR_MOD_ID {
         cleanup_legacy_modmee(port);
     }
+    if mod_id == MAP_MOD_ID {
+        for dir in [&vise_root, Path::new(&port.root_path)] {
+            let stray = dir.join("build_map_data.py");
+            if stray.is_file() {
+                let _ = fs::remove_file(&stray);
+            }
+        }
+    }
+
+    prune_empty_dirs(&touched, &vise_root);
+    prune_empty_dirs(&touched, Path::new(&port.mods_dir));
 
     if let Ok(rp) = record_path_for(port, mod_id) {
         let _ = fs::remove_file(rp);
@@ -1409,6 +1798,9 @@ pub fn uninstall_vise_mod(port: &PortInfo, mod_id: &str) -> Result<ModStatusRepo
     // Cleanly uninstall shared VISE Core if no other VISE gameplay mods remain!
     uninstall_vise_core_if_unused(port, mod_id)?;
     let _ = sync_phone_folder_cfg(port);
+
+    // Ensure port launch configs are restored if this was the very last Wiiz mod on the port.
+    let _ = crate::installer::maybe_restore_port_mods_config(port, &[mod_id, VISE_CORE_MOD_ID]);
 
     inspect_vise_mod_status(port, mod_id)
 }
@@ -1566,14 +1958,21 @@ mod tests {
             valid: true,
         };
 
-        // 1. Install all 5 VISE gameplay mods simultaneously
-        assert_eq!(VISE_GAMEPLAY_MOD_IDS.len(), 5);
+        // 1. Install all 6 VISE gameplay mods simultaneously
+        assert_eq!(VISE_GAMEPLAY_MOD_IDS.len(), 6);
         for &mid in VISE_GAMEPLAY_MOD_IDS {
             let st = install_vise_mod(None, &port, mid)
                 .unwrap_or_else(|e| panic!("install {mid} failed: {e}"));
             assert_eq!(st.status, "installed", "{mid} should be installed");
             assert_eq!(st.present_count, st.file_count, "{mid} file count mismatch");
         }
+
+        // Wiiz Interactive Map scripts + config checks
+        assert!(tmp_root.join("scripts/wiiz_map.luau").is_file());
+        assert!(tmp_root.join("scripts/lib/wiiz_map_meta.luau").is_file());
+        assert!(tmp_root.join("scripts/lib/wiiz_map_cfg.luau").is_file());
+        let map_cfg_raw = fs::read_to_string(tmp_root.join("scripts/lib/wiiz_map_cfg.luau")).unwrap();
+        assert!(map_cfg_raw.contains("key_open = 0x4E"));
 
         // Wiiz Wardrobe binary + WiizWardrobe.toml checks
         assert!(mods_dir.join("WiizWardrobe.asi").is_file());
@@ -1660,21 +2059,42 @@ mod tests {
         assert_eq!(inspect_vise_mod_status(&port, CHARACTER_EDITOR_MOD_ID).unwrap().status, "installed");
         assert!(verify_vise_mod(&port, CHARACTER_EDITOR_MOD_ID).unwrap().intact);
 
-        // 5. Uninstall first 4 mods -> shared VISE Core must STILL stay for the 5th mod!
-        for &mid in &VISE_GAMEPLAY_MOD_IDS[..4] {
+        // 4b. Customize Wiiz Interactive Map hotkey (M) + range (1500m) and verify integrity
+        let map_custom = MapConfig {
+            language: "en".to_string(),
+            key_open: "M".to_string(),
+            key_mark: "K".to_string(),
+            key_gps: "G".to_string(),
+            pad_open: false,
+            range_m: 1500,
+            hide_found: false,
+        };
+        write_map_cfg(&port, &map_custom).unwrap();
+        let map_cfg2 = fs::read_to_string(tmp_root.join("scripts/lib/wiiz_map_cfg.luau")).unwrap();
+        assert!(map_cfg2.contains("lang = \"en\""));
+        assert!(map_cfg2.contains("key_open = 0x4D"));
+        assert!(map_cfg2.contains("range_m = 1500"));
+        assert_eq!(inspect_vise_mod_status(&port, MAP_MOD_ID).unwrap().status, "installed");
+        assert!(verify_vise_mod(&port, MAP_MOD_ID).unwrap().intact);
+
+        // 5. Uninstall first 5 mods -> shared VISE Core must STILL stay for the 6th mod!
+        let last_idx = VISE_GAMEPLAY_MOD_IDS.len() - 1;
+        for &mid in &VISE_GAMEPLAY_MOD_IDS[..last_idx] {
             let st = uninstall_vise_mod(&port, mid).unwrap();
             assert_eq!(st.status, "not_installed");
             assert!(
                 tmp_root.join("vise_core.dll").is_file(),
                 "vise_core.dll must remain while {} is still installed",
-                VISE_GAMEPLAY_MOD_IDS[4]
+                VISE_GAMEPLAY_MOD_IDS[last_idx]
             );
         }
 
-        // 6. Uninstall the 5th mod -> shared VISE Core + Wiiz Wardrobe + PandaMart + Phone Folder all cleanly removed!
-        let last = uninstall_vise_mod(&port, VISE_GAMEPLAY_MOD_IDS[4]).unwrap();
+        // 6. Uninstall the 6th mod -> shared VISE Core + all mod files cleanly removed!
+        let last = uninstall_vise_mod(&port, VISE_GAMEPLAY_MOD_IDS[last_idx]).unwrap();
         assert_eq!(last.status, "not_installed");
         assert!(!tmp_root.join("vise_core.dll").exists());
+        assert!(!tmp_root.join("scripts/wiiz_map.luau").exists());
+        assert!(!tmp_root.join("scripts/lib/wiiz_map_cfg.luau").exists());
         assert!(!mods_dir.join("WiizWardrobe.asi").exists());
         assert!(!mods_dir.join("WiizWardrobe.toml").exists());
         assert!(!tmp_root.join("scripts/wiiz_phone_folder.luau").exists());
@@ -1733,7 +2153,335 @@ mod tests {
         assert_eq!(after.status, "not_installed");
         assert!(!tmp_home.join("vise_core.dll").exists());
         assert!(!mods_dir.join("ViseLoader.dll").exists());
+        assert!(
+            !tmp_home.join("darner-settings.txt").exists(),
+            "Wiiz-created darner-settings.txt must be cleaned up when last mod is removed"
+        );
 
         let _ = fs::remove_dir_all(&tmp_home);
+    }
+
+    #[test]
+    fn darner_full_9_mods_partial_uninstall_full_restore_and_reinstall() {
+        let tmp_home = std::env::temp_dir().join(format!(
+            "wiiz_darner_9mod_{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let mods_dir = tmp_home.join("mods");
+        fs::create_dir_all(&mods_dir).unwrap();
+        let orig_ds = "DARNER_MENU_SETTINGS_VERSION=3\r\nDARNER_VSYNC=1\r\n";
+        fs::write(tmp_home.join("darner-settings.txt"), orig_ds).unwrap();
+
+        let port = PortInfo::from_root(&tmp_home, PortKind::Darner);
+
+        // 1. Install ALL 9 active mods
+        assert_eq!(
+            crate::installer::install_mod_core(None, &port, "wiiz-menu")
+                .unwrap()
+                .status,
+            "installed"
+        );
+        assert_eq!(
+            crate::localization::install_localization_core(
+                None,
+                &port,
+                &crate::localization::LocalizationConfig::default(),
+                None,
+                None,
+            )
+            .unwrap()
+            .status,
+            "installed"
+        );
+        assert_eq!(
+            crate::installer::install_mod_core(None, &port, crate::discord_rpc::DISCORD_RPC_MOD_ID)
+                .unwrap()
+                .status,
+            "installed"
+        );
+        for &mid in VISE_GAMEPLAY_MOD_IDS {
+            assert_eq!(
+                install_vise_mod(None, &port, mid).unwrap().status,
+                "installed",
+                "{mid} failed on Darner"
+            );
+        }
+
+        // Verify Darner cleanliness & DARNER_MODS=1
+        assert!(!tmp_home.join("xinput1_4.dll").exists());
+        assert!(!tmp_home.join("build_map_data.py").exists());
+        assert!(fs::read_to_string(tmp_home.join("darner-settings.txt"))
+            .unwrap()
+            .contains("DARNER_MODS=1"));
+
+        // 2. Partial uninstall: remove Menu -> Localization, Discord RPC, and all 6 VISE mods MUST remain healthy!
+        crate::installer::uninstall_mod(&port, "wiiz-menu").unwrap();
+        assert!(
+            fs::read_to_string(tmp_home.join("darner-settings.txt"))
+                .unwrap()
+                .contains("DARNER_MODS=1"),
+            "DARNER_MODS=1 must stay active while other mods remain"
+        );
+        assert!(
+            mods_dir.join("ViceHook.dll").is_file(),
+            "shared ViceHook.dll must stay for Localization / Discord RPC / Wardrobe"
+        );
+        assert!(crate::localization::verify_localization(&port).unwrap().intact);
+        assert!(
+            crate::installer::verify_mod(&port, crate::discord_rpc::DISCORD_RPC_MOD_ID)
+                .unwrap()
+                .intact
+        );
+        for &mid in VISE_GAMEPLAY_MOD_IDS {
+            assert_eq!(inspect_vise_mod_status(&port, mid).unwrap().status, "installed");
+            assert!(verify_vise_mod(&port, mid).unwrap().intact);
+        }
+
+        // 3. Remove Localization -> Discord RPC & Wardrobe still keep ViceHook.dll + DARNER_MODS=1
+        crate::localization::uninstall_localization(&port).unwrap();
+        assert!(mods_dir.join("ViceHook.dll").is_file());
+        assert!(fs::read_to_string(tmp_home.join("darner-settings.txt"))
+            .unwrap()
+            .contains("DARNER_MODS=1"));
+
+        // 4. Full uninstall: remove Discord RPC + all 6 VISE mods -> port restored 1:1!
+        crate::installer::uninstall_mod(&port, crate::discord_rpc::DISCORD_RPC_MOD_ID).unwrap();
+        for &mid in VISE_GAMEPLAY_MOD_IDS {
+            uninstall_vise_mod(&port, mid).unwrap();
+        }
+        assert_eq!(
+            fs::read_to_string(tmp_home.join("darner-settings.txt")).unwrap(),
+            orig_ds,
+            "darner-settings.txt must restore byte-for-byte after all mods are removed"
+        );
+        assert!(!tmp_home.join("vise_core.dll").exists());
+        assert!(!tmp_home.join("vise.ini").exists());
+        assert!(!tmp_home.join("scripts/lib/wiiz_folder_cfg.luau").exists());
+        assert!(!tmp_home.join("wiiz-arabic").exists());
+        assert!(!mods_dir.join("ViseLoader.dll").exists());
+        assert!(!mods_dir.join("ViceHook.dll").exists());
+
+        // 5. Reinstall after full clean removal works cleanly again!
+        assert_eq!(
+            crate::localization::install_localization_core(
+                None,
+                &port,
+                &crate::localization::LocalizationConfig::default(),
+                None,
+                None,
+            )
+            .unwrap()
+            .status,
+            "installed"
+        );
+        assert_eq!(install_vise_mod(None, &port, MAP_MOD_ID).unwrap().status, "installed");
+        assert!(fs::read_to_string(tmp_home.join("darner-settings.txt"))
+            .unwrap()
+            .contains("DARNER_MODS=1"));
+        assert!(verify_vise_mod(&port, MAP_MOD_ID).unwrap().intact);
+
+        // Clean up test records
+        crate::localization::uninstall_localization(&port).unwrap();
+        uninstall_vise_mod(&port, MAP_MOD_ID).unwrap();
+        let _ = fs::remove_dir_all(&tmp_home);
+    }
+
+    #[test]
+    fn vodka_tequila_larp_coexistence_loader_handoff_and_clean_restore() {
+        let cases = [
+            ("vodka", PortKind::Vodka, false, "vodka.exe", "Play-Vodka.cmd"),
+            ("tequila", PortKind::Tequila, true, "tequila.exe", "Play-Tequila.cmd"),
+            ("larp", PortKind::Larp, true, "larp.exe", "Play-Larp.cmd"),
+        ];
+
+        for (tag, kind, use_bin, exe_name, cmd_name) in cases {
+            let tmp_root = std::env::temp_dir().join(format!(
+                "wiiz_port_matrix_{tag}_{}",
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_nanos()
+            ));
+            fs::create_dir_all(&tmp_root).unwrap();
+            let exe_dir = if use_bin { tmp_root.join("bin") } else { tmp_root.clone() };
+            fs::create_dir_all(&exe_dir).unwrap();
+            fs::write(exe_dir.join(exe_name), b"FAKE_RUNNER").unwrap();
+            let orig_cmd = "@echo off\r\nset LARP_NO_MODS=1\r\nstart \"\" runner.exe\r\n";
+            fs::write(tmp_root.join(cmd_name), orig_cmd).unwrap();
+
+            let port = PortInfo::from_root(&tmp_root, kind);
+            assert_eq!(
+                port.loader_dir.as_deref(),
+                Some(exe_dir.to_string_lossy().as_ref()),
+                "{tag} loader_dir mismatch"
+            );
+
+            // Install Menu -> Discord RPC -> Map -> Localization
+            assert_eq!(
+                crate::installer::install_mod_core(None, &port, "wiiz-menu")
+                    .unwrap()
+                    .status,
+                "installed"
+            );
+            assert_eq!(
+                crate::installer::install_mod_core(
+                    None,
+                    &port,
+                    crate::discord_rpc::DISCORD_RPC_MOD_ID,
+                )
+                .unwrap()
+                .status,
+                "installed"
+            );
+            assert_eq!(install_vise_mod(None, &port, MAP_MOD_ID).unwrap().status, "installed");
+            assert_eq!(
+                crate::localization::install_localization_core(
+                    None,
+                    &port,
+                    &crate::localization::LocalizationConfig::default(),
+                    None,
+                    None,
+                )
+                .unwrap()
+                .status,
+                "installed"
+            );
+
+            assert!(fs::read_to_string(tmp_root.join(cmd_name))
+                .unwrap()
+                .contains("LARP_NO_MODS=0"));
+            assert!(exe_dir.join("xinput1_4.dll").is_file());
+            assert!(exe_dir.join("vise_core.dll").is_file());
+
+            // Remove Menu -> remaining mods MUST stay healthy and LARP_NO_MODS=0 preserved!
+            crate::installer::uninstall_mod(&port, "wiiz-menu").unwrap();
+            assert!(exe_dir.join("xinput1_4.dll").is_file());
+            assert!(tmp_root.join("mods").join("ViceHook.dll").is_file());
+            assert!(fs::read_to_string(tmp_root.join(cmd_name))
+                .unwrap()
+                .contains("LARP_NO_MODS=0"));
+
+            // Remove Localization + Discord RPC -> VISE loader handoff MUST ensure xinput1_4.dll stays present for Map!
+            crate::localization::uninstall_localization(&port).unwrap();
+            crate::installer::uninstall_mod(&port, crate::discord_rpc::DISCORD_RPC_MOD_ID).unwrap();
+            assert!(
+                exe_dir.join("xinput1_4.dll").is_file(),
+                "{tag}: xinput1_4.dll must remain present for remaining VISE mod after ViceHook mods removed"
+            );
+            assert_eq!(inspect_vise_mod_status(&port, MAP_MOD_ID).unwrap().status, "installed");
+            assert!(verify_vise_mod(&port, MAP_MOD_ID).unwrap().intact);
+
+            // Remove Map (last mod) -> Play-*.cmd restored 1:1 and zero leftover loader/VISE files!
+            uninstall_vise_mod(&port, MAP_MOD_ID).unwrap();
+            assert_eq!(
+                fs::read_to_string(tmp_root.join(cmd_name)).unwrap(),
+                orig_cmd,
+                "{tag}: {cmd_name} must restore 1:1 after removing all mods"
+            );
+            assert!(!exe_dir.join("xinput1_4.dll").exists());
+            assert!(!exe_dir.join("vise_core.dll").exists());
+            assert!(!tmp_root.join("wiiz-arabic").exists());
+
+            let _ = fs::remove_dir_all(&tmp_root);
+        }
+    }
+
+    #[test]
+    fn old_user_vise_update_shows_update_not_broken_and_cleans_stale_files() {
+        let tmp_root = std::env::temp_dir().join(format!(
+            "wiiz_vise_upgrade_{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(tmp_root.join("mods")).unwrap();
+        fs::write(tmp_root.join("vodka.exe"), b"VODKA").unwrap();
+        let port = PortInfo::from_root(&tmp_root, PortKind::Vodka);
+
+        // Install v1.5.1 first, then rewrite the saved record to simulate an older version
+        // with a removed legacy script + fewer files (simulating new files added in v1.5.1).
+        install_vise_mod(None, &port, MAP_MOD_ID).unwrap();
+        let stale_script = tmp_root.join("scripts").join("old_map_legacy.luau");
+        fs::write(&stale_script, b"-- legacy script").unwrap();
+        let stray_py = tmp_root.join("build_map_data.py");
+        fs::write(&stray_py, b"# stray").unwrap();
+        let legacy_ayla = tmp_root.join("plugins").join("Ayla.asi");
+        fs::write(&legacy_ayla, b"OLD_AYLA").unwrap();
+
+        let mut old_rec = load_record(&port, MAP_MOD_ID).unwrap();
+        old_rec.version = "1.0.0-old".to_string();
+        // Remove one file from disk + from old_rec to simulate a file newly added in the update
+        let removed_new_file = old_rec
+            .owned_files
+            .iter()
+            .find(|f| f.archive_path.ends_with("wiiz_map_d3.luau"))
+            .unwrap()
+            .target_path
+            .clone();
+        fs::remove_file(&removed_new_file).unwrap();
+        old_rec
+            .owned_files
+            .retain(|f| f.target_path != removed_new_file);
+        old_rec.owned_files.push(OwnedFile {
+            archive_path: "scripts/old_map_legacy.luau".to_string(),
+            target_path: stale_script.to_string_lossy().to_string(),
+            sha256: sha256_bytes(b"-- legacy script"),
+        });
+        save_record(&port, &old_rec).unwrap();
+
+        // Must report "update_available", NOT red "broken"!
+        let st = inspect_vise_mod_status(&port, MAP_MOD_ID).unwrap();
+        assert_eq!(st.status, "update_available");
+
+        // Updating must clean up stale script, stray build_map_data.py, and legacy Ayla.asi
+        let updated = install_vise_mod(None, &port, MAP_MOD_ID).unwrap();
+        assert_eq!(updated.status, "installed");
+        assert!(!stale_script.exists(), "stale script from old version must be deleted");
+        assert!(!stray_py.exists(), "stray build_map_data.py must be deleted");
+        assert!(!legacy_ayla.exists(), "legacy Ayla.asi must be deleted");
+        assert!(verify_vise_mod(&port, MAP_MOD_ID).unwrap().intact);
+
+        uninstall_vise_mod(&port, MAP_MOD_ID).unwrap();
+        let _ = fs::remove_dir_all(&tmp_root);
+    }
+
+    #[test]
+    fn multi_port_backups_stay_isolated_across_vodka_and_darner() {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let vodka_dir = std::env::temp_dir().join(format!("wiiz_iso_vodka_{now}"));
+        let darner_dir = std::env::temp_dir().join(format!("wiiz_iso_darner_{now}"));
+        fs::create_dir_all(vodka_dir.join("mods")).unwrap();
+        fs::create_dir_all(darner_dir.join("mods")).unwrap();
+        fs::write(vodka_dir.join("vodka.exe"), b"VODKA").unwrap();
+        fs::write(darner_dir.join("darner-settings.txt"), "DARNER_MENU_SETTINGS_VERSION=3\r\n").unwrap();
+
+        let orig_vodka_vh = b"VODKA_ORIGINAL_VICEHOOK";
+        let orig_darner_vh = b"DARNER_ORIGINAL_VICEHOOK";
+        fs::write(vodka_dir.join("mods").join("ViceHook.dll"), orig_vodka_vh).unwrap();
+        fs::write(darner_dir.join("mods").join("ViceHook.dll"), orig_darner_vh).unwrap();
+
+        let vodka = PortInfo::from_root(&vodka_dir, PortKind::Vodka);
+        let darner = PortInfo::from_root(&darner_dir, PortKind::Darner);
+
+        crate::installer::install_mod_core(None, &vodka, "wiiz-menu").unwrap();
+        crate::installer::install_mod_core(None, &darner, "wiiz-menu").unwrap();
+
+        // Uninstall VODKA first -> VODKA restores its own ViceHook.dll, MUST NOT touch Darner's backup!
+        crate::installer::uninstall_mod(&vodka, "wiiz-menu").unwrap();
+        assert_eq!(fs::read(vodka_dir.join("mods").join("ViceHook.dll")).unwrap(), orig_vodka_vh);
+
+        // Now uninstall Darner -> Darner restores its own original ViceHook.dll 1:1!
+        crate::installer::uninstall_mod(&darner, "wiiz-menu").unwrap();
+        assert_eq!(fs::read(darner_dir.join("mods").join("ViceHook.dll")).unwrap(), orig_darner_vh);
+
+        let _ = fs::remove_dir_all(&vodka_dir);
+        let _ = fs::remove_dir_all(&darner_dir);
     }
 }

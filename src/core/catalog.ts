@@ -1,6 +1,6 @@
 import type { ModDefinition } from "./types";
 
-const TOP_PORTS_CAPS = "VODKA · Darner · LARP · Victory";
+const TOP_PORTS_CAPS = "VODKA · Darner · Tequila · LARP";
 
 /**
  * Mod catalog displayed in Wiiz (unified ordered list on a single page).
@@ -11,11 +11,11 @@ export const MODS: ModDefinition[] = [
     category: "core",
     name: { en: "Menu", ar: "المنيو" },
     tagline: {
-      en: "Vehicles, weather, teleport & wardrobe control",
+      en: "Vehicles, weather, teleport, wardrobe & more",
       ar: "تعديل السيارات، الطقس، التنقل السريع، والملابس",
     },
     description: {
-      en: "Full in-game control at any time: spawn and customize vehicles, change weather and time, teleport anywhere on the map, boost fitness levels, access the full wardrobe, and place objects.",
+      en: "Full in-game control at any time: spawn and customize vehicles, change weather and time, teleport anywhere on the map, boost fitness levels, browse the complete wardrobe, and place objects.",
       ar: "قائمة شاملة للتحكم الكامل باللعبة في أي وقت: استدعاء وتعديل السيارات، تغيير الطقس والوقت، التنقل الفوري بالخريطة، رفع اللياقة، خزانة الملابس الكاملة، وبناء المشاهد وإضافة الأغراض.",
     },
     artwork: "/mod-art/menu.webp",
@@ -62,75 +62,6 @@ export const MODS: ModDefinition[] = [
     ],
   },
   {
-    id: "gitc-uplift",
-    category: "core",
-    name: { en: "Frame Generation", ar: "فريم جنريشن" },
-    tagline: {
-      en: "Boosts frame rates, smoothness & lighting",
-      ar: "رفع الفريمات وتنعيم الحركة وتحسين الإضاءة",
-    },
-    description: {
-      en: "Multiplies frame rates for smoother gameplay and faster responsiveness, with optional lighting and visual detail enhancements tailored to your graphics card.",
-      ar: "يضاعف معدل الإطارات للحصول على لعب أكثر سلاسة واستجابة أسرع، مع خيار تحسين الإضاءة والتفاصيل البصرية وضبط مستوى الأداء والجودة حسب كرت الشاشة.",
-    },
-    artwork: "/mod-art/dlss5.webp",
-    artPosition: "50% 48%",
-    heroArtPosition: "50% 46%",
-    bundled: false,
-    customizable: true,
-    accent: "emerald",
-    stats: [
-      {
-        value: { en: "Insert", ar: "Insert" },
-        label: {
-          en: "Open settings in-game · R toggles FPS counter",
-          ar: "فتح الإعدادات داخل اللعبة · زر R لعداد الفريمات",
-        },
-        kind: "home_key",
-      },
-      {
-        value: { en: "3x Frames", ar: "فريمات 3x" },
-        label: {
-          en: "Smooth frame boost with low latency",
-          ar: "مضاعفة فريمات سلسة مع استجابة سريعة",
-        },
-      },
-    ],
-  },
-  {
-    id: "wiiz-cars",
-    category: "core",
-    name: { en: "Cars", ar: "السيارات" },
-    tagline: {
-      en: "Replace in-game vehicles with custom cars",
-      ar: "استبدال سيارات اللعبة بسيارات حقيقية ومخصصة",
-    },
-    description: {
-      en: "Replace GTA VI vehicles with custom real-world cars featuring real lighting, shadows, reflections, and paint — easily add, toggle, and manage your cars from the launcher.",
-      ar: "يتيح لك إضافة واستبدال سيارات اللعبة بسيارات جديدة وحقيقية بنفس إضاءة وظلال وانعكاسات اللعبة، مع إمكانية تفعيل أو تعطيل كل سيارة وإدارتها بسهولة من اللانشر.",
-    },
-    artwork: "/mod-art/cars.webp",
-    artPosition: "42% 58%",
-    heroArtPosition: "42% 55%",
-    bundled: false,
-    customizable: true,
-    accent: "violet",
-    stats: [
-      {
-        value: { en: "Real Cars", ar: "سيارات حقيقية" },
-        label: {
-          en: "Real lighting, shadows, reflections & paint",
-          ar: "إضاءة وظلال وانعكاسات وصبغ حقيقي",
-        },
-      },
-      {
-        value: { en: "Top ports", ar: "أشهر البورتات" },
-        label: { en: TOP_PORTS_CAPS, ar: TOP_PORTS_CAPS },
-        kind: "ports",
-      },
-    ],
-  },
-  {
     id: "wiiz-character-editor",
     category: "gameplay",
     name: { en: "Outfit Editor", ar: "محرر الأزياء" },
@@ -153,6 +84,37 @@ export const MODS: ModDefinition[] = [
         value: { en: "F6", ar: "F6" },
         label: { en: "Open outfit editor", ar: "فتح محرر الأزياء" },
         kind: "character_editor_controls",
+      },
+      {
+        value: { en: "Top ports", ar: "أشهر البورتات" },
+        label: { en: TOP_PORTS_CAPS, ar: TOP_PORTS_CAPS },
+        kind: "ports",
+      },
+    ],
+  },
+  {
+    id: "wiiz-map",
+    category: "gameplay",
+    name: { en: "Interactive Map", ar: "الخريطة التفاعلية" },
+    tagline: {
+      en: "Phone app to toggle 10,500+ real map icons on & off anytime",
+      ar: "تطبيق بالجوال لإظهار وإخفاء أكثر من 10,500 موقعاً بالأيقونات الحقيقية",
+    },
+    description: {
+      en: "Sleek Arabic phone app for the interactive map: open the Map app on your phone to toggle collectibles, trading cards, flamingos, chests, UFOs, safes, ATMs, rare & sports cars, bikes, boats, aircraft, stunt jumps, and shops straight onto your GTA VI map with their real original icons, plus automatic collection tracking and nearest GPS.",
+      ar: "تطبيق جوال أنيق وبسيط للخريطة التفاعلية: افتح تطبيق «الخريطة» من جوال اللعبة واختر ما تريد إظهاره أو إخفاءه من المقتنيات وبطاقات التداول والفلامنغو والصناديق والأسرار والخزائن والسيارات النادرة والرياضية والدراجات والقوارب والطائرات والقفزات لتظهر فوراً بأيقوناتها الحقيقية على خريطة اللعبة، مع تتبع تلقائي وحفظ دائم وتوجيه GPS لأقرب عنصر.",
+    },
+    artwork: "/mod-art/map.webp",
+    artPosition: "50% 50%",
+    heroArtPosition: "50% 50%",
+    bundled: true,
+    customizable: true,
+    accent: "orange",
+    stats: [
+      {
+        value: { en: "N", ar: "N" },
+        label: { en: "Open map panel", ar: "فتح الخريطة التفاعلية" },
+        kind: "map_controls",
       },
       {
         value: { en: "Top ports", ar: "أشهر البورتات" },
@@ -277,37 +239,6 @@ export const MODS: ModDefinition[] = [
         value: { en: "Controls", ar: "التحكم" },
         label: { en: "Open from phone", ar: "الفتح من الجوال" },
         kind: "contractor_controls",
-      },
-      {
-        value: { en: "Top ports", ar: "أشهر البورتات" },
-        label: { en: TOP_PORTS_CAPS, ar: TOP_PORTS_CAPS },
-        kind: "ports",
-      },
-    ],
-  },
-  {
-    id: "wiiz-police",
-    category: "gameplay",
-    name: { en: "Police", ar: "الشرطة" },
-    tagline: {
-      en: "Police patrols, live radio, callouts & chases",
-      ar: "دوريات شرطة ولاسلكي وبلاغات ومطاردات حية",
-    },
-    description: {
-      en: "Go on duty as an officer with a live dispatch radio, patrol computer, and plate radar: respond to live callouts, run traffic stops, chase suspects, arrest them, and book them at the station.",
-      ar: "ابدأ مناوبتك كضابط شرطة مع جهاز لاسلكي وكمبيوتر دورية وفحص للوحات السيارات، استجب للبلاغات الحية، أوقف المركبات المخالفة، طارد المشتبه بهم واقبض عليهم وأودعهم السجن.",
-    },
-    artwork: "/mod-art/police.webp",
-    artPosition: "46% 45%",
-    heroArtPosition: "46% 45%",
-    bundled: false,
-    customizable: true,
-    accent: "sky",
-    stats: [
-      {
-        value: { en: "Controls", ar: "التحكم" },
-        label: { en: "Open radio", ar: "فتح اللاسلكي" },
-        kind: "police_controls",
       },
       {
         value: { en: "Top ports", ar: "أشهر البورتات" },

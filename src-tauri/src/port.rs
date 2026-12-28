@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 #[serde(rename_all = "lowercase")]
 pub enum PortKind {
     Vodka,
+    Tequila,
     Whiskey,
     Larp,
     LarpMoreBetter,
@@ -50,6 +51,125 @@ fn local_appdata() -> Option<PathBuf> {
 
 fn roaming_appdata() -> Option<PathBuf> {
     dirs::config_dir()
+}
+
+/// Reads `DARNER_HOME_PICKED=<path>` from `%LOCALAPPDATA%\darner\folders.txt` (if present).
+fn read_darner_home_picked(default_darner_dir: &Path) -> Option<PathBuf> {
+    let folders_txt = default_darner_dir.join("folders.txt");
+    let raw = fs::read_to_string(&folders_txt).ok()?;
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if let Some((k, v)) = trimmed.split_once('=') {
+            if k.trim().eq_ignore_ascii_case("DARNER_HOME_PICKED") {
+                let val = v.trim().trim_matches('"').trim_matches('\'').trim();
+                if !val.is_empty() {
+                    return Some(PathBuf::from(val));
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Resolves Darner's effective home directory following Darner's own exact precedence:
+/// `DARNER_HOME` env var -> `%LOCALAPPDATA%\darner\folders.txt` (`DARNER_HOME_PICKED`) -> `%LOCALAPPDATA%\darner`.
+pub fn resolve_darner_home() -> Option<PathBuf> {
+    if let Ok(env_home) = std::env::var("DARNER_HOME") {
+        let trimmed = env_home.trim().trim_matches('"').trim();
+        if !trimmed.is_empty() {
+            return Some(PathBuf::from(trimmed));
+        }
+    }
+    let default_dir = local_appdata()?.join("darner");
+    if let Some(picked) = read_darner_home_picked(&default_dir) {
+        return Some(picked);
+    }
+    Some(default_dir)
+}
+
+/// Resolves Darner's effective mods directory (`DARNER_MODS_DIR` env var -> `<darner_home>\mods`).
+pub fn resolve_darner_mods_dir(dar_home: &Path) -> PathBuf {
+    if let Ok(env_mods) = std::env::var("DARNER_MODS_DIR") {
+        let trimmed = env_mods.trim().trim_matches('"').trim();
+        if !trimmed.is_empty() {
+            return PathBuf::from(trimmed);
+        }
+    }
+    dar_home.join("mods")
+}
+
+/// Recognizes `%LOCALAPPDATA%` emulator homes (including custom `DARNER_HOME`) even before
+/// the user has launched the port for the first time and created those folders on disk.
+fn match_known_appdata_home(path: &Path) -> Option<PortKind> {
+    let low = path
+        .to_string_lossy()
+        .trim_end_matches(['\\', '/'])
+        .to_ascii_lowercase();
+    if let Some(dar) = resolve_darner_home() {
+        let dar_low = dar
+            .to_string_lossy()
+            .trim_end_matches(['\\', '/'])
+            .to_ascii_lowercase();
+        if low == dar_low || low == format!("{dar_low}\\mods") {
+            return Some(PortKind::Darner);
+        }
+    }
+    if let Some(local) = local_appdata() {
+        let dar_def = local
+            .join("darner")
+            .to_string_lossy()
+            .to_ascii_lowercase();
+        let vic = local
+            .join("victory")
+            .to_string_lossy()
+            .to_ascii_lowercase();
+        let larp = local.join("larp").to_string_lossy().to_ascii_lowercase();
+        let larp_mods = format!("{larp}\\mods");
+        if low == dar_def || low == format!("{dar_def}\\mods") {
+            return Some(PortKind::Darner);
+        }
+        if low == vic || low == format!("{vic}\\mods") {
+            return Some(PortKind::Victory);
+        }
+        if low == larp || low == larp_mods {
+            return Some(PortKind::Minixs);
+        }
+    }
+    None
+}
+
+/// Ensures the port's home, mods, and loader directories exist before installing mods.
+/// Fixes fresh installs on Darner / Victory / MiniXS where `%LOCALAPPDATA%\<port>` has not
+/// been created yet because the user hasn't launched the port once before installing mods.
+pub fn ensure_port_dirs(port: &PortInfo) -> Result<(), String> {
+    if !port.valid {
+        return Err("Selected port folder does not exist".to_string());
+    }
+    let root = Path::new(&port.root_path);
+    if !root.is_dir() {
+        fs::create_dir_all(root)
+            .map_err(|e| format!("Failed to create port folder {}: {e}", root.display()))?;
+    }
+    let mods = Path::new(&port.mods_dir);
+    if !mods.is_dir() {
+        fs::create_dir_all(mods)
+            .map_err(|e| format!("Failed to create mods folder {}: {e}", mods.display()))?;
+    }
+    if let Some(ref home) = port.darner_home {
+        let hp = Path::new(home);
+        if !hp.is_dir() {
+            fs::create_dir_all(hp)
+                .map_err(|e| format!("Failed to create darner home {}: {e}", hp.display()))?;
+        }
+    }
+    if let Some(ref loader) = port.loader_dir {
+        let lp = Path::new(loader);
+        if !lp.is_dir() {
+            fs::create_dir_all(lp)
+                .map_err(|e| format!("Failed to create loader folder {}: {e}", lp.display()))?;
+        }
+    }
+    Ok(())
 }
 
 pub fn compute_port_key(root: &Path) -> String {
@@ -128,6 +248,9 @@ pub fn detect_native_arabic_hook(root: &Path) -> bool {
     let candidates = [
         root.join("vodka.exe"),
         root.join("target").join("release").join("vodka.exe"),
+        root.join("tequila.exe"),
+        root.join("bin").join("tequila.exe"),
+        root.join("target").join("release").join("tequila.exe"),
         root.join("whiskey.exe"),
         root.join("target").join("release").join("whiskey.exe"),
         root.join("larp.exe"),
@@ -183,6 +306,33 @@ impl PortInfo {
                     valid: exe_dir.is_dir(),
                 }
             }
+            PortKind::Tequila => {
+                let loader = if root.join("tequila.exe").is_file()
+                    || root.join("tequila-launcher.exe").is_file()
+                    || has_exe_matching(root, "tequila")
+                {
+                    root.to_path_buf()
+                } else if root.join("bin").join("tequila.exe").is_file()
+                    || has_exe_matching(&root.join("bin"), "tequila")
+                {
+                    root.join("bin")
+                } else {
+                    root.to_path_buf()
+                };
+                Self {
+                    kind,
+                    label: "TEQUILA".to_string(),
+                    port_key: compute_port_key(root),
+                    root_path: root.to_string_lossy().to_string(),
+                    loader_dir: Some(loader.to_string_lossy().to_string()),
+                    mods_dir: root.join("mods").to_string_lossy().to_string(),
+                    darner_home: None,
+                    open_key: "F4".to_string(),
+                    source_layout: None,
+                    has_native_arabic_hook: false,
+                    valid: root.is_dir(),
+                }
+            }
             PortKind::Whiskey => {
                 let exe_dir = if root.join("whiskey.exe").is_file()
                     || root.join("whiskey-launcher.exe").is_file()
@@ -208,8 +358,28 @@ impl PortInfo {
                 }
             }
             PortKind::Larp => {
-                let loader = if root.join("bin").is_dir() {
-                    root.join("bin")
+                let bin_dir = root.join("bin");
+                let has_root_larp = root.join("larp.exe").is_file()
+                    || has_exe_matching(root, "larp");
+                let has_bin_any_exe = bin_dir.is_dir()
+                    && fs::read_dir(&bin_dir)
+                        .ok()
+                        .into_iter()
+                        .flatten()
+                        .flatten()
+                        .any(|e| {
+                            e.path()
+                                .extension()
+                                .and_then(|s| s.to_str())
+                                .map(|s| s.eq_ignore_ascii_case("exe"))
+                                .unwrap_or(false)
+                        });
+                let has_bin_larp = bin_dir.is_dir()
+                    && (bin_dir.join("larp.exe").is_file()
+                        || has_exe_matching(&bin_dir, "larp")
+                        || (!has_root_larp && has_bin_any_exe));
+                let loader = if has_bin_larp {
+                    bin_dir
                 } else {
                     root.to_path_buf()
                 };
@@ -325,7 +495,9 @@ impl PortInfo {
                     open_key: "F4".to_string(),
                     source_layout: None,
                     has_native_arabic_hook: false,
-                    valid: display_root.is_dir() || mods.parent().map(|p| p.is_dir()).unwrap_or(false),
+                    valid: display_root.is_dir()
+                        || mods.parent().map(|p| p.is_dir()).unwrap_or(false)
+                        || match_known_appdata_home(&display_root).is_some(),
                 }
             }
             PortKind::Victory => {
@@ -353,14 +525,21 @@ impl PortInfo {
                     open_key: "F7".to_string(),
                     source_layout: None,
                     has_native_arabic_hook: false,
-                    valid: display_root.is_dir(),
+                    valid: display_root.is_dir()
+                        || match_known_appdata_home(&display_root).is_some(),
                 }
             }
             PortKind::Darner => {
-                let dar_home = local_appdata()
-                    .map(|d| d.join("darner"))
-                    .unwrap_or_else(|| root.to_path_buf());
-                let mods = dar_home.join("mods");
+                // If user pointed directly at a custom darner home folder containing darner-settings.txt,
+                // honor that folder; otherwise follow Darner's own DARNER_HOME -> folders.txt -> %LOCALAPPDATA%\darner.
+                let dar_home = if root.join("darner-settings.txt").is_file()
+                    || root.join("folders.txt").is_file()
+                {
+                    root.to_path_buf()
+                } else {
+                    resolve_darner_home().unwrap_or_else(|| root.to_path_buf())
+                };
+                let mods = resolve_darner_mods_dir(&dar_home);
                 Self {
                     kind,
                     label: "DARNER".to_string(),
@@ -372,7 +551,9 @@ impl PortInfo {
                     open_key: "F6".to_string(),
                     source_layout: None,
                     has_native_arabic_hook: false,
-                    valid: dar_home.is_dir() || root.is_dir(),
+                    valid: dar_home.is_dir()
+                        || root.is_dir()
+                        || match_known_appdata_home(&dar_home).is_some(),
                 }
             }
             PortKind::Mandy => {
@@ -469,6 +650,40 @@ fn has_exe_matching(dir: &Path, prefix: &str) -> bool {
     false
 }
 
+fn has_cmd_matching(dir: &Path, prefix: &str) -> bool {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return false;
+    };
+    for e in entries.flatten() {
+        let name = e.file_name().to_string_lossy().to_ascii_lowercase();
+        if name.starts_with(prefix) && (name.ends_with(".cmd") || name.ends_with(".bat")) && e.path().is_file() {
+            return true;
+        }
+    }
+    false
+}
+
+fn dir_has_darner(dir: &Path) -> bool {
+    dir.join("darner.exe").is_file()
+        || dir.join("darner-native.exe").is_file()
+        || dir.join("darner-launcher.exe").is_file()
+        || dir.join("darner_native.dll").is_file()
+        || dir.join("darner-settings.txt").is_file()
+        || has_exe_matching(dir, "darner")
+        || has_exe_matching(&dir.join("native"), "darner")
+        || dir.join("native").join("darner_native.dll").is_file()
+}
+
+fn dir_has_tequila(dir: &Path) -> bool {
+    dir.join("tequila.exe").is_file()
+        || dir.join("tequila-launcher.exe").is_file()
+        || dir.join("Play-Tequila.cmd").is_file()
+        || has_exe_matching(dir, "tequila")
+        || has_exe_matching(&dir.join("bin"), "tequila")
+        || has_cmd_matching(dir, "play-tequila")
+        || dir.join("target").join("release").join("tequila.exe").is_file()
+}
+
 /// Classifies a directory into one of the officially supported ports.
 pub fn classify_folder(dir: &Path) -> Option<PortKind> {
     if !dir.is_dir() {
@@ -486,6 +701,11 @@ pub fn classify_folder(dir: &Path) -> Option<PortKind> {
             .unwrap_or(false)
     {
         return Some(PortKind::Vodka);
+    }
+
+    // 1a. TEQUILA (VODKA/LARP-derived port)
+    if dir_has_tequila(dir) {
+        return Some(PortKind::Tequila);
     }
 
     // 1b. WHISKEY (VODKA v0.7.0-based fork)
@@ -550,8 +770,8 @@ pub fn classify_folder(dir: &Path) -> Option<PortKind> {
         return Some(PortKind::Victory);
     }
 
-    // 8. darner
-    if dir.join("darner.exe").is_file() {
+    // 8. darner (root darner*.exe, darner_native.dll, native\darner*.exe, or darner-settings.txt)
+    if dir_has_darner(dir) {
         return Some(PortKind::Darner);
     }
 
@@ -594,25 +814,9 @@ pub fn classify_folder(dir: &Path) -> Option<PortKind> {
         });
     }
 
-    // 10. `%LOCALAPPDATA%` emulator homes directly selected
-    if let Some(local) = local_appdata() {
-        let low = dir.to_string_lossy().to_ascii_lowercase();
-        let vic = local.join("victory").to_string_lossy().to_ascii_lowercase();
-        let dar = local.join("darner").to_string_lossy().to_ascii_lowercase();
-        let larp_mods = local
-            .join("larp")
-            .join("mods")
-            .to_string_lossy()
-            .to_ascii_lowercase();
-        if low == vic || low == format!("{vic}\\mods") {
-            return Some(PortKind::Victory);
-        }
-        if low == dar || low == format!("{dar}\\mods") {
-            return Some(PortKind::Darner);
-        }
-        if low == larp_mods || low == local.join("larp").to_string_lossy().to_ascii_lowercase() {
-            return Some(PortKind::Minixs);
-        }
+    // 10. `%LOCALAPPDATA%` / custom Darner emulator homes directly selected
+    if let Some(kind) = match_known_appdata_home(dir) {
+        return Some(kind);
     }
 
     // 11. Generic future-proof detector for any VODKA / LARP engine fork
@@ -628,6 +832,35 @@ pub fn classify_folder(dir: &Path) -> Option<PortKind> {
     None
 }
 
+/// Detects EVERY port installed inside a single folder (for users who drop VODKA, Darner,
+/// Tequila, and/or LARP into the same GTA VI game folder).
+pub fn detect_all_ports_in_folder(dir: &Path) -> Vec<PortInfo> {
+    let mut found = Vec::new();
+    let Some(primary) = classify_folder(dir) else {
+        return found;
+    };
+    found.push(PortInfo::from_root(dir, primary));
+
+    if primary != PortKind::Darner && dir_has_darner(dir) {
+        found.push(PortInfo::from_root(dir, PortKind::Darner));
+    }
+    if primary != PortKind::Tequila && dir_has_tequila(dir) {
+        found.push(PortInfo::from_root(dir, PortKind::Tequila));
+    }
+    if primary != PortKind::Whiskey
+        && (dir.join("whiskey.exe").is_file() || dir.join("whiskey-launcher.exe").is_file())
+    {
+        found.push(PortInfo::from_root(dir, PortKind::Whiskey));
+    }
+    if primary != PortKind::Larp
+        && primary != PortKind::LarpMoreBetter
+        && (dir.join("bin").join("larp.exe").is_file() || dir.join("larp.exe").is_file())
+    {
+        found.push(PortInfo::from_root(dir, PortKind::Larp));
+    }
+    found
+}
+
 /// Resolves a user-picked `.exe` or folder to its exact `PortInfo`.
 pub fn resolve_port(input: &Path) -> Result<PortInfo, String> {
     if input.is_file() {
@@ -640,7 +873,7 @@ pub fn resolve_port(input: &Path) -> Result<PortInfo, String> {
             .parent()
             .ok_or_else(|| "Selected file has no parent folder".to_string())?;
 
-        if fname == "vodka.exe" || fname == "vodka-launcher.exe" {
+        if fname == "vodka.exe" || fname == "vodka-launcher.exe" || fname.starts_with("play-vodka") {
             // If user picked `target\release\vodka.exe` in a source repo, step up to repo root.
             if let Some(gp) = parent.parent().and_then(|p| p.parent()) {
                 if detect_source_layout(gp).is_some() {
@@ -648,6 +881,17 @@ pub fn resolve_port(input: &Path) -> Result<PortInfo, String> {
                 }
             }
             return Ok(PortInfo::from_root(parent, PortKind::Vodka));
+        }
+        if (fname.starts_with("tequila") && fname.ends_with(".exe"))
+            || (fname.starts_with("play-tequila") && (fname.ends_with(".cmd") || fname.ends_with(".bat")))
+        {
+            let parent_name = parent.file_name().and_then(|n| n.to_str()).unwrap_or("");
+            if parent_name.eq_ignore_ascii_case("bin") {
+                if let Some(gp) = parent.parent() {
+                    return Ok(PortInfo::from_root(gp, PortKind::Tequila));
+                }
+            }
+            return Ok(PortInfo::from_root(parent, PortKind::Tequila));
         }
         if fname == "whiskey.exe" || fname == "whiskey-launcher.exe" {
             return Ok(PortInfo::from_root(parent, PortKind::Whiskey));
@@ -670,7 +914,7 @@ pub fn resolve_port(input: &Path) -> Result<PortInfo, String> {
         if fname == "victory.exe" || fname == "foxhound.exe" || fname == "oceandrive.exe" {
             return Ok(PortInfo::from_root(parent, PortKind::Victory));
         }
-        if fname == "darner.exe" {
+        if (fname.starts_with("darner") && fname.ends_with(".exe")) || fname == "darner_native.dll" {
             return Ok(PortInfo::from_root(parent, PortKind::Darner));
         }
         if fname == "bandaid.exe" || fname == "bandaid-launcher.exe" {
@@ -722,6 +966,16 @@ pub fn resolve_port(input: &Path) -> Result<PortInfo, String> {
 
     if input.is_dir() {
         let dir_name = input.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        if dir_name.eq_ignore_ascii_case("native")
+            && (has_exe_matching(input, "darner") || input.join("darner_native.dll").is_file())
+        {
+            return Ok(PortInfo::from_root(input, PortKind::Darner));
+        }
+        if dir_name.eq_ignore_ascii_case("bin") && has_exe_matching(input, "tequila") {
+            if let Some(parent) = input.parent() {
+                return Ok(PortInfo::from_root(parent, PortKind::Tequila));
+            }
+        }
         if dir_name.eq_ignore_ascii_case("bin") && has_exe_matching(input, "larp") {
             if let Some(parent) = input.parent() {
                 if parent
@@ -752,6 +1006,12 @@ pub fn resolve_port(input: &Path) -> Result<PortInfo, String> {
         }
 
         let kind = classify_folder(input).unwrap_or(PortKind::Custom);
+        return Ok(PortInfo::from_root(input, kind));
+    }
+
+    // Handle fresh Darner / Victory / MiniXS installs where `%LOCALAPPDATA%\<port>` was saved
+    // as `root_path` before the user launched the port once to create that directory.
+    if let Some(kind) = match_known_appdata_home(input) {
         return Ok(PortInfo::from_root(input, kind));
     }
 
@@ -804,9 +1064,14 @@ fn detect_local_appdata_ports() -> Vec<PortInfo> {
     if vic.is_dir() {
         out.push(PortInfo::from_root(&vic, PortKind::Victory));
     }
-    let dar = local.join("darner");
-    if dar.is_dir() {
-        out.push(PortInfo::from_root(&dar, PortKind::Darner));
+    if let Some(dar) = resolve_darner_home() {
+        if dar.is_dir() {
+            out.push(PortInfo::from_root(&dar, PortKind::Darner));
+        }
+    }
+    let dar_default = local.join("darner");
+    if dar_default.is_dir() {
+        out.push(PortInfo::from_root(&dar_default, PortKind::Darner));
     }
     let minixs_mods = local.join("larp").join("mods");
     if minixs_mods.is_dir() {
@@ -833,16 +1098,17 @@ fn should_descend(folder_name: &str) -> bool {
         return false;
     }
     const HINTS: &[&str] = &[
-        "gta", "game", "vodka", "rdna", "whiskey", "bourbon", "larp", "shadder", "nerr", "minixs",
-        "bandaid", "victory", "foxhound", "ocean", "darner", "mandy", "leonida", "kelvaroq",
-        "gimzzy", "emu", "port", "play", "mod",
+        "gta", "game", "vodka", "tequila", "rdna", "whiskey", "bourbon", "larp", "shadder", "nerr",
+        "minixs", "bandaid", "victory", "foxhound", "ocean", "darner", "mandy", "leonida",
+        "kelvaroq", "gimzzy", "emu", "port", "play", "mod",
     ];
     HINTS.iter().any(|h| n.contains(h))
 }
 
 fn scan_dir_recursive(dir: &Path, depth: u8, out: &mut Vec<PortInfo>) {
-    if let Some(kind) = classify_folder(dir) {
-        out.push(PortInfo::from_root(dir, kind));
+    let here = detect_all_ports_in_folder(dir);
+    if !here.is_empty() {
+        out.extend(here);
         return;
     }
     if depth == 0 {
@@ -857,8 +1123,9 @@ fn scan_dir_recursive(dir: &Path, depth: u8, out: &mut Vec<PortInfo>) {
             continue;
         }
         let name = entry.file_name().to_string_lossy().to_string();
-        if let Some(kind) = classify_folder(&p) {
-            out.push(PortInfo::from_root(&p, kind));
+        let sub = detect_all_ports_in_folder(&p);
+        if !sub.is_empty() {
+            out.extend(sub);
         } else if depth > 1 && should_descend(&name) {
             scan_dir_recursive(&p, depth - 1, out);
         }
@@ -900,17 +1167,18 @@ pub fn auto_detect_ports() -> Vec<PortInfo> {
     unique.sort_by_key(|p| match p.kind {
         PortKind::Vodka => 0,
         PortKind::Darner => 1,
-        PortKind::Whiskey => 2,
-        PortKind::LarpMoreBetter => 3,
-        PortKind::Shadder => 4,
-        PortKind::Larp => 5,
-        PortKind::Mandy => 6,
-        PortKind::Nerr => 7,
-        PortKind::Bandaid => 8,
-        PortKind::Minixs => 9,
-        PortKind::Victory => 10,
-        PortKind::Kelvaroq => 11,
-        PortKind::Custom => 12,
+        PortKind::Tequila => 2,
+        PortKind::Whiskey => 3,
+        PortKind::LarpMoreBetter => 4,
+        PortKind::Shadder => 5,
+        PortKind::Larp => 6,
+        PortKind::Mandy => 7,
+        PortKind::Nerr => 8,
+        PortKind::Bandaid => 9,
+        PortKind::Minixs => 10,
+        PortKind::Victory => 11,
+        PortKind::Kelvaroq => 12,
+        PortKind::Custom => 13,
     });
     unique
 }
@@ -984,6 +1252,75 @@ mod tests {
         let r_info = PortInfo::from_root(&rdna, PortKind::Vodka);
         assert_eq!(r_info.label, "VODKA-RDNA");
         assert!(r_info.loader_dir.is_some());
+
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn detects_darner_variants_tequila_and_mixed_port_folders() {
+        let base = std::env::temp_dir().join("wiiz_port_multiport_test");
+        let _ = fs::remove_dir_all(&base);
+
+        // 1. Darner with native\darner-native.exe & darner_native.dll (no root darner.exe)
+        let dar_game = base.join("GTA6-Darner");
+        fs::create_dir_all(dar_game.join("native")).unwrap();
+        fs::write(dar_game.join("native").join("darner-native.exe"), b"MZ").unwrap();
+        fs::write(dar_game.join("native").join("darner_native.dll"), b"MZ").unwrap();
+        assert_eq!(classify_folder(&dar_game), Some(PortKind::Darner));
+        let dn = resolve_port(&dar_game.join("native").join("darner-native.exe")).unwrap();
+        assert_eq!(dn.kind, PortKind::Darner);
+        assert!(dn.loader_dir.is_none());
+        assert!(dn.darner_home.is_some());
+        assert!(dn.valid);
+        let dn_dir = resolve_port(&dar_game.join("native")).unwrap();
+        assert_eq!(dn_dir.kind, PortKind::Darner);
+
+        // 2. Tequila (both root tequila.exe and bin\tequila.exe + Play-Tequila-3070.cmd)
+        let teq = base.join("GTA6-Tequila");
+        fs::create_dir_all(&teq).unwrap();
+        fs::write(teq.join("tequila.exe"), b"MZ").unwrap();
+        fs::write(teq.join("Play-Tequila-3070.cmd"), "set LARP_NO_MODS=1\r\ntequila.exe\r\n").unwrap();
+        assert_eq!(classify_folder(&teq), Some(PortKind::Tequila));
+        let ti = resolve_port(&teq.join("tequila.exe")).unwrap();
+        assert_eq!(ti.kind, PortKind::Tequila);
+        assert_eq!(ti.label, "TEQUILA");
+        assert_eq!(ti.loader_dir.as_deref(), Some(teq.to_string_lossy().as_ref()));
+        let ti_cmd = resolve_port(&teq.join("Play-Tequila-3070.cmd")).unwrap();
+        assert_eq!(ti_cmd.kind, PortKind::Tequila);
+
+        let teq_bin = base.join("GTA6-Tequila-Bin");
+        fs::create_dir_all(teq_bin.join("bin")).unwrap();
+        fs::write(teq_bin.join("bin").join("tequila.exe"), b"MZ").unwrap();
+        let tib = resolve_port(&teq_bin.join("bin").join("tequila.exe")).unwrap();
+        assert_eq!(tib.kind, PortKind::Tequila);
+        assert_eq!(tib.root_path, teq_bin.to_string_lossy());
+        assert_eq!(tib.loader_dir.as_deref(), Some(teq_bin.join("bin").to_string_lossy().as_ref()));
+
+        // 3. Mixed folder containing VODKA + Darner (native) + Tequila + LARP
+        let mixed = base.join("GTA6-Mixed");
+        fs::create_dir_all(mixed.join("native")).unwrap();
+        fs::create_dir_all(mixed.join("bin")).unwrap();
+        fs::write(mixed.join("vodka.exe"), b"MZ").unwrap();
+        fs::write(mixed.join("native").join("darner-native.exe"), b"MZ").unwrap();
+        fs::write(mixed.join("tequila.exe"), b"MZ").unwrap();
+        fs::write(mixed.join("bin").join("larp.exe"), b"MZ").unwrap();
+        let all = detect_all_ports_in_folder(&mixed);
+        let kinds: Vec<PortKind> = all.iter().map(|p| p.kind).collect();
+        assert!(kinds.contains(&PortKind::Vodka));
+        assert!(kinds.contains(&PortKind::Darner));
+        assert!(kinds.contains(&PortKind::Tequila));
+        assert!(kinds.contains(&PortKind::Larp));
+
+        // 4. Custom DARNER_HOME_PICKED in folders.txt parser
+        let fake_dar = base.join("fake_local_darner");
+        let custom_home = base.join("MyCustomDarnerHome");
+        fs::create_dir_all(&fake_dar).unwrap();
+        fs::write(
+            fake_dar.join("folders.txt"),
+            format!("DARNER_HOME_PICKED=\"{}\"\r\n", custom_home.display()),
+        )
+        .unwrap();
+        assert_eq!(read_darner_home_picked(&fake_dar), Some(custom_home));
 
         let _ = fs::remove_dir_all(&base);
     }

@@ -55,8 +55,10 @@ const WIIZ_LOC_PAYLOAD_ZIP: &[u8] =
 pub const WIIZ_ARABIC_ASI_BYTES: &[u8] =
     include_bytes!("../../packages/wiiz-localization/WiizArabic.asi");
 
+#[cfg(test)]
 const WIIZ_CARS_MANIFEST_JSON: &str =
     include_str!("../../packages/wiiz-cars/manifest.json");
+#[cfg(test)]
 const WIIZ_CARS_PAYLOAD_ZIP: &[u8] =
     include_bytes!("../../packages/wiiz-cars/payload.zip");
 
@@ -85,8 +87,10 @@ const WIIZ_PANDAMART_MANIFEST_JSON: &str =
 const WIIZ_PANDAMART_PAYLOAD_ZIP: &[u8] =
     include_bytes!("../../packages/wiiz-pandamart/payload.zip");
 
+#[cfg(test)]
 const WIIZ_POLICE_MANIFEST_JSON: &str =
     include_str!("../../packages/wiiz-police/manifest.json");
+#[cfg(test)]
 const WIIZ_POLICE_PAYLOAD_ZIP: &[u8] =
     include_bytes!("../../packages/wiiz-police/payload.zip");
 
@@ -99,6 +103,11 @@ const WIIZ_DISCORD_RPC_MANIFEST_JSON: &str =
     include_str!("../../packages/wiiz-discord-rpc/manifest.json");
 const WIIZ_DISCORD_RPC_PAYLOAD_ZIP: &[u8] =
     include_bytes!("../../packages/wiiz-discord-rpc/payload.zip");
+
+const WIIZ_MAP_MANIFEST_JSON: &str =
+    include_str!("../../packages/wiiz-map/manifest.json");
+const WIIZ_MAP_PAYLOAD_ZIP: &[u8] =
+    include_bytes!("../../packages/wiiz-map/payload.zip");
 
 pub struct EmbeddedPackage {
     pub manifest: PackageManifest,
@@ -157,6 +166,7 @@ pub fn get_embedded_package(id: &str) -> Result<EmbeddedPackage, String> {
                 payload_zip: Cow::Borrowed(WIIZ_LOC_PAYLOAD_ZIP),
             }
         }
+        #[cfg(test)]
         "wiiz-cars" => {
             let manifest: PackageManifest =
                 serde_json::from_str(WIIZ_CARS_MANIFEST_JSON.trim_start_matches('\u{feff}'))
@@ -211,6 +221,7 @@ pub fn get_embedded_package(id: &str) -> Result<EmbeddedPackage, String> {
                 payload_zip: Cow::Borrowed(WIIZ_PANDAMART_PAYLOAD_ZIP),
             }
         }
+        #[cfg(test)]
         "wiiz-police" => {
             let manifest: PackageManifest =
                 serde_json::from_str(WIIZ_POLICE_MANIFEST_JSON.trim_start_matches('\u{feff}'))
@@ -240,6 +251,15 @@ pub fn get_embedded_package(id: &str) -> Result<EmbeddedPackage, String> {
                 payload_zip: Cow::Borrowed(WIIZ_DISCORD_RPC_PAYLOAD_ZIP),
             }
         }
+        "wiiz-map" => {
+            let manifest: PackageManifest =
+                serde_json::from_str(WIIZ_MAP_MANIFEST_JSON.trim_start_matches('\u{feff}'))
+                    .map_err(|e| format!("Corrupted embedded interactive map manifest: {e}"))?;
+            EmbeddedPackage {
+                manifest,
+                payload_zip: Cow::Borrowed(WIIZ_MAP_PAYLOAD_ZIP),
+            }
+        }
         _ => return Err(format!("Unknown package: {id}")),
     };
     if let Some(remote) = try_load_remote_override(id, &embedded.manifest.version) {
@@ -253,13 +273,12 @@ pub fn list_embedded_packages() -> Vec<PackageMeta> {
     for id in [
         "wiiz-menu",
         "wiiz-localization",
-        "wiiz-cars",
         "wiiz-hustling",
         "wiiz-rent",
         "wiiz-contractor",
         "wiiz-pandamart",
-        "wiiz-police",
         "wiiz-character-editor",
+        "wiiz-map",
         "wiiz-discord-rpc",
     ] {
         if let Ok(pkg) = get_embedded_package(id) {

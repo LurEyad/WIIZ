@@ -1,0 +1,210 @@
+{
+  "id": "wiiz-map",
+  "version": "1.5.1",
+  "payload_sha256": "821a9fc5f6825e06107defb3643330c9a093b3c0c41eb75ad33eeac4c00e7456",
+  "payload_size": 339122,
+  "installed_size": 491448,
+  "file_count": 40,
+  "files": [
+    {
+      "archive_path": "scripts/lib/wiiz_map_cfg.luau",
+      "size": 282,
+      "sha256": "79f9dd4108005caba54df4a16f9c2731b2a28fd1c43351b3c225f6bd34c50584"
+    },
+    {
+      "archive_path": "scripts/lib/wiiz_map_d1.luau",
+      "size": 103047,
+      "sha256": "bc2c039975a36394ecf90b5dc21198e9e2f06398a16711ef54a0d1070f16adc0"
+    },
+    {
+      "archive_path": "scripts/lib/wiiz_map_d2.luau",
+      "size": 97929,
+      "sha256": "02d68d03c0a279dc8307892a80e764f7c12326d56ee69a5222df758d30bbffd9"
+    },
+    {
+      "archive_path": "scripts/lib/wiiz_map_d3.luau",
+      "size": 58,
+      "sha256": "61d520d487d9bafa540ef146cb28e79cc12cdad6917f4d4c88ad774c869c6ddb"
+    },
+    {
+      "archive_path": "scripts/lib/wiiz_map_meta.luau",
+      "size": 7086,
+      "sha256": "4af61218ac7f0a498083beccfb8dec3b5ceaa14ad29f9513e06d9c07bf8e891b"
+    },
+    {
+      "archive_path": "scripts/wiiz_map.luau",
+      "size": 47852,
+      "sha256": "9d370dd23c4af914ab13a8a2d29e11b3aa855da6c6b685f2aa1bf41c67f810a1"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_atlas.png",
+      "size": 82819,
+      "sha256": "4ac5a4703c2b9c9a5199d22596cfe4812fd9259f035554684cd11836a2dc1916"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/art.png",
+      "size": 9152,
+      "sha256": "b01b4f3de57df0318d6e7fe5b56db7c472519c5e957c3251f4f8967b9ac96425"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/atmt.png",
+      "size": 3619,
+      "sha256": "a37bbf28a85db8d57cb4ddbfe38e2c5278ed51f7dd9b8effc38edad4574357c0"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/bank.png",
+      "size": 6757,
+      "sha256": "2cce672ff952d6c4f1bc386c1ec59289bb102e8aa13fa7becaef2539942e6494"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/brid.png",
+      "size": 5085,
+      "sha256": "c13c1a638bec42d9a56db6789ec6c5345b75653157238d2983b3e89d3656c5e0"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/bunk.png",
+      "size": 5029,
+      "sha256": "18903a1f80cd8680676aca20d8cc9423f6fef1916d81473a6acc3bf8397cd4ca"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/cards.png",
+      "size": 4555,
+      "sha256": "a63d5442eea27114e6b50b5a1e54b9317ed23b3ba18d10480e3540dfcfbad342"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/chest.png",
+      "size": 2946,
+      "sha256": "c68086ab4e01d261e2fa72c5e6b18a28ac5696c9fbf0dcb9cd3504f730d5fc92"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/clot.png",
+      "size": 5148,
+      "sha256": "0964a3fb55a0ada000e7d7eaed62e5835587fc310cf29a68247d89e0541b1f3a"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/eggx.png",
+      "size": 6986,
+      "sha256": "fad965fc729124509d5d5339abbc3fdca8183026f0c3669b3000affca0fb9544"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/enco.png",
+      "size": 4792,
+      "sha256": "ae4986e9c7eb954b5f9dd50a3b941a4971897519fc837a4a777ac79b4ea46450"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/fish.png",
+      "size": 5511,
+      "sha256": "dc229c5e8331ca82c6b74bfb559109341a8156c4dc5f694095bbf75231364049"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/flam.png",
+      "size": 3987,
+      "sha256": "f637a3330d8b7be173a1fe144ed4d997ed5ef18c77d6927e40704fa942e75581"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/gas.png",
+      "size": 4766,
+      "sha256": "d89a3c784e441f03705510a3dd067d836388eb67684693092159ffed2d6a304f"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/guns.png",
+      "size": 4854,
+      "sha256": "a9b41f85ec6a84d630078bf75faf277290c1950f2d5e8dfe130d02b0ad825ff5"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/jewe.png",
+      "size": 8436,
+      "sha256": "9edddb94fcb662e1397210f46047a7251ee32a6d588e4a1dbf3502af2204d2cd"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/jump.png",
+      "size": 1945,
+      "sha256": "adef2286b820b4b070a9fe9db771bee2b3cb5b478c574331159f2fae8d0529c5"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/kent.png",
+      "size": 2813,
+      "sha256": "d46a31ba824cac538fa820b03b316f2cf7a81fa04ff0a8fab2cbd9e6852d8a65"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/land.png",
+      "size": 5374,
+      "sha256": "a91e19df278a8a8892171c89753a6c780afb454a91bd79307fb18d200c6beed1"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/mags.png",
+      "size": 3206,
+      "sha256": "27bc31e0ce03270e19dc9f64bba9d911fe0fa19e31644c2b48cbd86018c82b6b"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/mete.png",
+      "size": 6315,
+      "sha256": "e972a3f3d6ea5ede818f14d25a9a5ac1c0a6e1a562fb660535436b72d367a997"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/race.png",
+      "size": 7221,
+      "sha256": "a11b628ddb2351335227a40923693c02d7c1476532f365550f87d0e0ff9b5530"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/robs.png",
+      "size": 6423,
+      "sha256": "1ff569b6df93f3d5e1da914eda6f6c9b98ddc635ef1b777160d5f3d83b698eef"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/safe.png",
+      "size": 3032,
+      "sha256": "a8fa5b3214ed5cd1a65cf53e41234ceb831b149c604efe37e626c21cf5ad7b0c"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/tune.png",
+      "size": 5457,
+      "sha256": "8a42949acfb2ad40e1d94786346ad2155f723cc2da98fe57cded12f576822ef3"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/vair.png",
+      "size": 4053,
+      "sha256": "dd7d4f478fbbd9114e2522997c9d07f45c7b3f7f0572732759b6422d315a4799"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/vbik.png",
+      "size": 3720,
+      "sha256": "f79a2c8e835a6796b5aec1ba8820bffa80a1fa7bd664dcac2bbc374eaeefc977"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/vboa.png",
+      "size": 2569,
+      "sha256": "dc271ead3ba05e19f3ee25454fd90252e652faa42cb87f3ae9669cc07c94f22e"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/vmus.png",
+      "size": 4084,
+      "sha256": "d32507c697ddfca08c3a5c070b9702af47986a5b26127bb7179e50903009aee4"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/vspt.png",
+      "size": 3614,
+      "sha256": "86031e4e4ef28432864ad1a4c2337c116cdc83e2b6d5783a1b8d926fdc3c7e27"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/vunq.png",
+      "size": 4220,
+      "sha256": "33a554addbe882bb9fe02ffaca8d4dbafbffc8f83e63628a44a4dd9c6c177395"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/watc.png",
+      "size": 2414,
+      "sha256": "ea4d291d4cf391b83827d16ff4effd30ffbbfc25100e2b312c4e8d5c8da5d95e"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_icons/weap.png",
+      "size": 3222,
+      "sha256": "d85f85b90ad4a58f47a1664921360e42d6d7d7510fd917c4a87e0529053e63e5"
+    },
+    {
+      "archive_path": "scripts/wiiz_map_tab.png",
+      "size": 1070,
+      "sha256": "f17260f1d06becf34619fa6d54e3086b7d17c2d4601bc744beacd7ff4d410745"
+    }
+  ]
+}

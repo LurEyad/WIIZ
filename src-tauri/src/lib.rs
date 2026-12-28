@@ -13,10 +13,6 @@ mod vise;
 
 use cars::{CarsConfig, CarsStateReport, ZftCarEntry};
 use customize::MenuConfig;
-use vise::{
-    CharacterEditorConfig, ContractorConfig, HustlingConfig, HustlingStateReport, PandaMartConfig,
-    RentConfig,
-};
 use gitc_uplift::{
     GitcManualOptions, GitcStatusReport, GitcUpdateInfo, GitcVerifyReport, NrDllVersionOption,
 };
@@ -30,11 +26,15 @@ use police::PoliceConfig;
 use port::PortInfo;
 use serde::Serialize;
 use settings::AppSettings;
-use updater::AppUpdatesReport;
 use std::path::Path;
 use std::process::Command;
 use tauri::AppHandle;
 use tauri_plugin_dialog::DialogExt;
+use updater::AppUpdatesReport;
+use vise::{
+    CharacterEditorConfig, ContractorConfig, HustlingConfig, HustlingStateReport, MapConfig,
+    PandaMartConfig, RentConfig,
+};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -53,6 +53,7 @@ struct BootstrapState {
     pandamart_config: PandaMartConfig,
     police_config: PoliceConfig,
     character_editor_config: CharacterEditorConfig,
+    map_config: MapConfig,
     fonts: Vec<ArabicFontOption>,
     data_dir: String,
 }
@@ -87,65 +88,78 @@ where
         .map_err(|e| format!("Background task failed: {e}"))?
 }
 
+fn collect_port_statuses(
+    p: &PortInfo,
+) -> (
+    Vec<ModStatusReport>,
+    Option<LocalizationStatusReport>,
+    Option<GitcStatusReport>,
+) {
+    let mut statuses = Vec::new();
+    let mut loc_report: Option<LocalizationStatusReport> = None;
+
+    if let Ok(rep) = installer::inspect_status(p, "wiiz-menu") {
+        statuses.push(rep);
+    }
+    if let Ok(rep) = installer::inspect_status(p, cars::CARS_MOD_ID) {
+        statuses.push(rep);
+    }
+    if let Ok(rep) = installer::inspect_status(p, police::POLICE_MOD_ID) {
+        statuses.push(rep);
+    }
+    if let Ok(rep) = installer::inspect_status(p, discord_rpc::DISCORD_RPC_MOD_ID) {
+        statuses.push(rep);
+    }
+    for &vise_id in vise::VISE_GAMEPLAY_MOD_IDS {
+        if let Ok(rep) = vise::inspect_vise_mod_status(p, vise_id) {
+            statuses.push(rep);
+        }
+    }
+    if let Ok(loc) = localization::inspect_localization(p) {
+        let status = match loc.status.as_str() {
+            "installed" => "installed",
+            "update_available" => "update_available",
+            "broken" => "broken",
+            _ => "not_installed",
+        };
+        statuses.push(ModStatusReport {
+            mod_id: localization::LOC_MOD_ID.to_string(),
+            status: status.to_string(),
+            installed_version: loc.installed_version.clone(),
+            managed_by_wiiz: true,
+            file_count: loc.file_count,
+            present_count: loc.present_count,
+        });
+        loc_report = Some(loc);
+    }
+    let gitc = gitc_uplift::inspect_gitc(p);
+    let gitc_status = match gitc.status.as_str() {
+        "installed" => "installed",
+        "update_available" => "update_available",
+        "broken" => "broken",
+        _ => "not_installed",
+    };
+    statuses.push(ModStatusReport {
+        mod_id: gitc_uplift::GITC_MOD_ID.to_string(),
+        status: gitc_status.to_string(),
+        installed_version: gitc.installed_version.clone(),
+        managed_by_wiiz: gitc_uplift::load_manifest(p).is_some(),
+        file_count: gitc.file_count,
+        present_count: gitc.present_count,
+    });
+    (statuses, loc_report, Some(gitc))
+}
+
 fn build_bootstrap(
     app_settings: AppSettings,
     active_port: Option<PortInfo>,
     detected_ports: Vec<PortInfo>,
 ) -> Result<BootstrapState, String> {
-    let mut statuses = Vec::new();
-    let mut loc_report: Option<LocalizationStatusReport> = None;
-    let mut gitc_report: Option<GitcStatusReport> = None;
-
-    if let Some(ref p) = active_port {
-        if let Ok(rep) = installer::inspect_status(p, "wiiz-menu") {
-            statuses.push(rep);
-        }
-        if let Ok(rep) = installer::inspect_status(p, cars::CARS_MOD_ID) {
-            statuses.push(rep);
-        }
-        if let Ok(rep) = installer::inspect_status(p, police::POLICE_MOD_ID) {
-            statuses.push(rep);
-        }
-        if let Ok(rep) = installer::inspect_status(p, discord_rpc::DISCORD_RPC_MOD_ID) {
-            statuses.push(rep);
-        }
-        for &vise_id in vise::VISE_GAMEPLAY_MOD_IDS {
-            if let Ok(rep) = vise::inspect_vise_mod_status(p, vise_id) {
-                statuses.push(rep);
-            }
-        }
-        if let Ok(loc) = localization::inspect_localization(p) {
-            let status = match loc.status.as_str() {
-                "installed" | "update_available" => "installed",
-                "broken" => "broken",
-                _ => "not_installed",
-            };
-            statuses.push(ModStatusReport {
-                mod_id: localization::LOC_MOD_ID.to_string(),
-                status: status.to_string(),
-                installed_version: loc.installed_version.clone(),
-                managed_by_wiiz: true,
-                file_count: loc.file_count,
-                present_count: loc.present_count,
-            });
-            loc_report = Some(loc);
-        }
-        let gitc = gitc_uplift::inspect_gitc(p);
-        let gitc_status = match gitc.status.as_str() {
-            "installed" | "update_available" => "installed",
-            "broken" => "broken",
-            _ => "not_installed",
-        };
-        statuses.push(ModStatusReport {
-            mod_id: gitc_uplift::GITC_MOD_ID.to_string(),
-            status: gitc_status.to_string(),
-            installed_version: gitc.installed_version.clone(),
-            managed_by_wiiz: gitc_uplift::load_manifest(p).is_some(),
-            file_count: gitc.file_count,
-            present_count: gitc.present_count,
-        });
-        gitc_report = Some(gitc);
-    }
+    let (statuses, loc_report, gitc_report) = if let Some(ref p) = active_port {
+        collect_port_statuses(p)
+    } else {
+        (Vec::new(), None, None)
+    };
 
     let data_dir = settings::data_dir()?.to_string_lossy().to_string();
 
@@ -167,6 +181,7 @@ fn build_bootstrap(
         pandamart_config: vise::load_pandamart_config(),
         police_config: police::load_police_config(),
         character_editor_config: vise::load_character_editor_config(),
+        map_config: vise::load_map_config(),
         fonts: localization::list_arabic_fonts(),
         data_dir,
     })
@@ -174,6 +189,7 @@ fn build_bootstrap(
 
 fn set_port_path_sync(path: String) -> Result<BootstrapState, String> {
     let resolved = port::resolve_port(Path::new(&path))?;
+    let _ = port::ensure_port_dirs(&resolved);
     let mut s = settings::load_settings();
     s.port_path = Some(resolved.root_path.clone());
     settings::save_settings(&s)?;
@@ -243,7 +259,8 @@ async fn pick_port_exe(app: AppHandle) -> Result<Option<BootstrapState>, String>
     let path = file_path
         .into_path()
         .map_err(|e| format!("Invalid selected path: {e}"))?;
-    let state = run_blocking(move || set_port_path_sync(path.to_string_lossy().to_string())).await?;
+    let state =
+        run_blocking(move || set_port_path_sync(path.to_string_lossy().to_string())).await?;
     Ok(Some(state))
 }
 
@@ -256,7 +273,8 @@ async fn pick_port_folder(app: AppHandle) -> Result<Option<BootstrapState>, Stri
     let path = folder_path
         .into_path()
         .map_err(|e| format!("Invalid selected folder: {e}"))?;
-    let state = run_blocking(move || set_port_path_sync(path.to_string_lossy().to_string())).await?;
+    let state =
+        run_blocking(move || set_port_path_sync(path.to_string_lossy().to_string())).await?;
     Ok(Some(state))
 }
 
@@ -278,6 +296,16 @@ fn require_port() -> Result<PortInfo, String> {
         .port_path
         .ok_or_else(|| "No port folder is selected yet".to_string())?;
     port::resolve_port(Path::new(&path))
+}
+
+#[tauri::command]
+async fn refresh_statuses() -> Result<Vec<ModStatusReport>, String> {
+    run_blocking(|| {
+        let p = require_port()?;
+        let (statuses, _, _) = collect_port_statuses(&p);
+        Ok(statuses)
+    })
+    .await
 }
 
 #[tauri::command]
@@ -388,7 +416,9 @@ async fn verify_localization() -> Result<LocalizationVerifyReport, String> {
 }
 
 #[tauri::command]
-async fn import_custom_arabic_font(app: AppHandle) -> Result<Option<Vec<ArabicFontOption>>, String> {
+async fn import_custom_arabic_font(
+    app: AppHandle,
+) -> Result<Option<Vec<ArabicFontOption>>, String> {
     let picked = app
         .dialog()
         .file()
@@ -702,6 +732,15 @@ async fn save_character_editor_settings(
 }
 
 #[tauri::command]
+async fn save_map_settings(config: MapConfig) -> Result<MapConfig, String> {
+    run_blocking(move || {
+        let p = require_port().ok();
+        vise::save_map_settings(p.as_ref(), &config)
+    })
+    .await
+}
+
+#[tauri::command]
 async fn get_police_settings() -> Result<PoliceConfig, String> {
     run_blocking(|| Ok(police::load_police_config())).await
 }
@@ -753,6 +792,7 @@ pub fn run() {
             pick_port_exe,
             pick_port_folder,
             open_folder,
+            refresh_statuses,
             install_mod,
             uninstall_mod,
             verify_mod,
@@ -769,6 +809,7 @@ pub fn run() {
             save_contractor_settings,
             save_pandamart_settings,
             save_character_editor_settings,
+            save_map_settings,
             get_police_settings,
             save_police_settings,
             inspect_localization,

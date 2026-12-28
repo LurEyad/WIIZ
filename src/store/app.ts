@@ -21,6 +21,7 @@ import type {
   LocalizationStatusReport,
   LocalizationUpdateInfo,
   LocalizationVerifyReport,
+  MapConfig,
   ModStatusReport,
   NrDllVersionOption,
   PackageMeta,
@@ -110,6 +111,7 @@ interface AppState {
   pandamartConfig: PandaMartConfig;
   policeConfig: PoliceConfig;
   characterEditorConfig: CharacterEditorConfig;
+  mapConfig: MapConfig;
   fonts: ArabicFontOption[];
   locVerify: LocalizationVerifyReport | null;
   locUpdate: LocalizationUpdateInfo | null;
@@ -180,6 +182,7 @@ interface AppState {
   saveContractorSettings: (config: ContractorConfig) => Promise<ContractorConfig>;
   savePandaMartSettings: (config: PandaMartConfig) => Promise<PandaMartConfig>;
   saveCharacterEditorSettings: (config: CharacterEditorConfig) => Promise<CharacterEditorConfig>;
+  saveMapSettings: (config: MapConfig) => Promise<MapConfig>;
   savePoliceSettings: (config: PoliceConfig) => Promise<PoliceConfig>;
 
   showToast: (tone: ToastMessage["tone"], text: string) => void;
@@ -198,11 +201,9 @@ function locToModStatus(rep: LocalizationStatusReport): ModStatusReport {
   return {
     modId: "wiiz-localization",
     status:
-      rep.status === "installed" || rep.status === "update_available"
-        ? "installed"
-        : rep.status === "broken"
-          ? "broken"
-          : "not_installed",
+      rep.status === "installed" || rep.status === "update_available" || rep.status === "broken"
+        ? rep.status
+        : "not_installed",
     installedVersion: rep.installedVersion,
     managedByWiiz: true,
     fileCount: rep.fileCount,
@@ -251,6 +252,15 @@ export const useAppStore = create<AppState>()((set, get) => ({
     padOpen: "R1+Right",
     hollowFix: true,
     ui3: true,
+  },
+  mapConfig: {
+    language: "ar",
+    keyOpen: "N",
+    keyMark: "J",
+    keyGps: "G",
+    padOpen: true,
+    rangeM: 0,
+    hideFound: true,
   },
   policeConfig: {
     language: "ar",
@@ -304,6 +314,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       pandamartConfig: data.pandamartConfig,
       policeConfig: data.policeConfig,
       characterEditorConfig: data.characterEditorConfig,
+      mapConfig: data.mapConfig,
       fonts: data.fonts.length > 0 ? data.fonts : DEFAULT_FONTS,
       locVerify: null,
       gitcVerify: null,
@@ -375,8 +386,11 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({ busyModId: modId, progress: { modId, percent: 0, current: 0, total: 1 } });
     try {
       const report = await backend.installMod(modId);
+      const all = await backend.refreshStatuses().catch(() => null);
       set((s) => ({
-        statuses: { ...s.statuses, [modId]: report },
+        statuses: all
+          ? { ...s.statuses, ...Object.fromEntries(all.map((r) => [r.modId, r])), [modId]: report }
+          : { ...s.statuses, [modId]: report },
         busyModId: null,
         progress: null,
       }));
@@ -394,11 +408,14 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({ busyModId: modId, progress: null });
     try {
       const report = await backend.uninstallMod(modId);
+      const all = await backend.refreshStatuses().catch(() => null);
       set((s) => {
         const nextVerify = { ...s.lastVerify };
         delete nextVerify[modId];
         return {
-          statuses: { ...s.statuses, [modId]: report },
+          statuses: all
+            ? { ...s.statuses, ...Object.fromEntries(all.map((r) => [r.modId, r])), [modId]: report }
+            : { ...s.statuses, [modId]: report },
           lastVerify: nextVerify,
           busyModId: null,
         };
@@ -435,9 +452,16 @@ export const useAppStore = create<AppState>()((set, get) => ({
     });
     try {
       const rep = await backend.installLocalization(config);
+      const all = await backend.refreshStatuses().catch(() => null);
       set((s) => ({
         localization: rep,
-        statuses: { ...s.statuses, "wiiz-localization": locToModStatus(rep) },
+        statuses: all
+          ? {
+              ...s.statuses,
+              ...Object.fromEntries(all.map((r) => [r.modId, r])),
+              "wiiz-localization": locToModStatus(rep),
+            }
+          : { ...s.statuses, "wiiz-localization": locToModStatus(rep) },
         locVerify: null,
         busyModId: null,
         progress: null,
@@ -474,9 +498,16 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({ busyModId: "wiiz-localization", progress: null });
     try {
       const rep = await backend.uninstallLocalization();
+      const all = await backend.refreshStatuses().catch(() => null);
       set((s) => ({
         localization: rep,
-        statuses: { ...s.statuses, "wiiz-localization": locToModStatus(rep) },
+        statuses: all
+          ? {
+              ...s.statuses,
+              ...Object.fromEntries(all.map((r) => [r.modId, r])),
+              "wiiz-localization": locToModStatus(rep),
+            }
+          : { ...s.statuses, "wiiz-localization": locToModStatus(rep) },
         locVerify: null,
         busyModId: null,
       }));
@@ -783,6 +814,12 @@ export const useAppStore = create<AppState>()((set, get) => ({
   saveCharacterEditorSettings: async (config) => {
     const saved = await backend.saveCharacterEditorSettings(config);
     set({ characterEditorConfig: saved });
+    return saved;
+  },
+
+  saveMapSettings: async (config) => {
+    const saved = await backend.saveMapSettings(config);
+    set({ mapConfig: saved });
     return saved;
   },
 

@@ -14,7 +14,7 @@ use crate::packages::{
     extract_embedded_menu_file, get_embedded_package, sha256_bytes, sha256_file,
     WIIZ_ARABIC_ASI_BYTES,
 };
-use crate::port::{detect_native_arabic_hook, detect_source_layout, PortInfo, PortKind};
+use crate::port::{detect_native_arabic_hook, detect_source_layout, PortInfo};
 use crate::settings::{custom_fonts_dir, installs_dir, logs_dir, port_backups_dir};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -1290,9 +1290,7 @@ pub fn install_localization_core(
     override_zip: Option<(&[u8], &str)>,
     simulate_failure_at_step: Option<&str>,
 ) -> Result<LocalizationStatusReport, String> {
-    if !port.valid || !Path::new(&port.root_path).is_dir() {
-        return Err("Selected port folder does not exist".to_string());
-    }
+    crate::port::ensure_port_dirs(port)?;
 
     append_log(
         port,
@@ -1604,23 +1602,12 @@ pub fn install_localization_core(
         }
     }
 
-    // 4b. For Darner: ensure `DARNER_MODS=1` in `%LOCALAPPDATA%\darner\darner-settings.txt`
-    //     so `mods/WiizArabic.asi` + `mods/ViceHook.dll` load even when installed standalone.
-    if port.kind == PortKind::Darner {
-        if let Some(ref home) = port.darner_home {
-            let mut ds_backups = HashMap::new();
-            let mut ds_created: Option<String> = None;
-            if let Err(e) = crate::installer::enable_darner_mods(
-                Path::new(home),
-                &backup_root,
-                &mut ds_backups,
-                &mut ds_created,
-            ) {
-                rollback_install(&created_for_rollback, &session_backups, &loc_dir);
-                append_log(port, "error", "install", &e);
-                return Err(e);
-            }
-        }
+    // 4b. Ensure port-level mod loading is enabled (`DARNER_MODS=1` / `LARP_NO_MODS=0`)
+    //     with centralized multi-mod-safe backup & clean last-mod restoration.
+    if let Err(e) = crate::installer::ensure_port_mods_enabled(port) {
+        rollback_install(&created_for_rollback, &session_backups, &loc_dir);
+        append_log(port, "error", "install", &e);
+        return Err(e);
     }
 
     if simulate_failure_at_step == Some("after_patch") {
@@ -1896,6 +1883,11 @@ pub fn uninstall_localization(port: &PortInfo) -> Result<LocalizationStatusRepor
     if let Ok(mpath) = manifest_path_for(port) {
         let _ = fs::remove_file(mpath);
     }
+
+    // If VISE gameplay mods are still installed and xinput1_4.dll was just removed, ensure VISE's loader is active.
+    let _ = crate::vise::ensure_vise_loader_after_other_uninstall(port);
+    // Restore `darner-settings.txt` / `Play-*.cmd` ONLY if no other Wiiz mods remain on this port.
+    let _ = crate::installer::maybe_restore_port_mods_config(port, &[LOC_MOD_ID]);
 
     append_log(
         port,

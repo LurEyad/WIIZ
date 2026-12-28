@@ -4,6 +4,7 @@ export type LocalizedText = Record<Locale, string>;
 
 export type PortKind =
   | "vodka"
+  | "tequila"
   | "whiskey"
   | "larp"
   | "larpmorebetter"
@@ -307,7 +308,8 @@ export interface ModStat {
     | "contractor_controls"
     | "pandamart_controls"
     | "police_controls"
-    | "character_editor_controls";
+    | "character_editor_controls"
+    | "map_controls";
 }
 
 export interface ZftCarEntry {
@@ -388,6 +390,16 @@ export interface CharacterEditorConfig {
   ui3: boolean;
 }
 
+export interface MapConfig {
+  language: string;
+  keyOpen: string;
+  keyMark: string;
+  keyGps: string;
+  padOpen: boolean;
+  rangeM: number;
+  hideFound: boolean;
+}
+
 export interface PoliceConfig {
   language: string;
   radioKey: string;
@@ -445,6 +457,7 @@ export interface BootstrapState {
   pandamartConfig: PandaMartConfig;
   policeConfig: PoliceConfig;
   characterEditorConfig: CharacterEditorConfig;
+  mapConfig: MapConfig;
   fonts: ArabicFontOption[];
   dataDir: string;
 }

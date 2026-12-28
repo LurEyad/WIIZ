@@ -1,9 +1,9 @@
 {
     "id":  "wiiz-vise-core",
-    "version":  "1.2.0-ar.1",
-    "payload_sha256":  "b6749431c2ac0b1c1d9aa19b27c40bc40ba141ea14759a6ee5ef83389e71be92",
-    "payload_size":  5605981,
-    "installed_size":  13159789,
+    "version":  "1.2.1-ar.2",
+    "payload_sha256":  "83d3a3300c91b81eb7c9234f835237ebbd2193626fd00759edf50ed2a6185295",
+    "payload_size":  5609010,
+    "installed_size":  13168755,
     "file_count":  74,
     "files":  [
                   {
@@ -323,8 +323,8 @@
                   },
                   {
                       "archive_path":  "scripts/wiiz_hud_renderer.luau",
-                      "size":  41732,
-                      "sha256":  "ee000c16330d21f4cb8448a02fac70986f0a20c82c65aac1509da1f856fa6c62"
+                      "size":  43018,
+                      "sha256":  "75dcf0f683b23e069e13620699d703420c1de485fa895e6d7605925666bec013"
                   },
                   {
                       "archive_path":  "scripts/wiiz_icons/contractor.png",
@@ -368,8 +368,8 @@
                   },
                   {
                       "archive_path":  "vise_core.dll",
-                      "size":  4414464,
-                      "sha256":  "bbb8b306ed886cd30922f2fbd83bc285bdf7997b7f33a95a947345b541e2b18e"
+                      "size":  4422144,
+                      "sha256":  "7f145a27663b07773f2baf2cdced33d5db86338fc0500ef00fb838be8d01301f"
                   },
                   {
                       "archive_path":  "xinput1_4.dll",

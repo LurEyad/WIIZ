@@ -16,15 +16,17 @@ import { MODS } from "@/core/catalog";
 import { useLocalized } from "@/i18n/useLocalized";
 import { useSettings } from "@/store/settings";
 import { useAppStore } from "@/store/app";
-import type { ContractorConfig, PandaMartConfig, RentConfig } from "@/core/types";
+import type { ContractorConfig, MapConfig, PandaMartConfig, RentConfig } from "@/core/types";
 import { cn } from "@/lib/cn";
 
 export type GameplayDrawerModId =
   | "wiiz-rent"
   | "wiiz-contractor"
-  | "wiiz-pandamart";
+  | "wiiz-pandamart"
+  | "wiiz-map";
 
 const CONTRACTOR_KEYS = ["F2", "F3", "F5", "F7", "F9"];
+const MAP_MARK_KEYS = ["J", "H", "K", "L"];
 
 function GuideRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -96,17 +98,20 @@ export function GameplayModDrawer({
   const rentStore = useAppStore((s) => s.rentConfig);
   const contractorStore = useAppStore((s) => s.contractorConfig);
   const pandamartStore = useAppStore((s) => s.pandamartConfig);
+  const mapStore = useAppStore((s) => s.mapConfig);
   const menuKeyInUse = useAppStore((s) => s.hustling?.menuKeyInUse ?? port?.openKey ?? "F4");
 
   const installMod = useAppStore((s) => s.installMod);
   const saveRentSettings = useAppStore((s) => s.saveRentSettings);
   const saveContractorSettings = useAppStore((s) => s.saveContractorSettings);
   const savePandaMartSettings = useAppStore((s) => s.savePandaMartSettings);
+  const saveMapSettings = useAppStore((s) => s.saveMapSettings);
   const showToast = useAppStore((s) => s.showToast);
 
   const [rentCfg, setRentCfg] = useState<RentConfig>(rentStore);
   const [contractorCfg, setContractorCfg] = useState<ContractorConfig>(contractorStore);
   const [pandamartCfg, setPandamartCfg] = useState<PandaMartConfig>(pandamartStore);
+  const [mapCfg, setMapCfg] = useState<MapConfig>(mapStore);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -114,7 +119,8 @@ export function GameplayModDrawer({
     setRentCfg(rentStore);
     setContractorCfg(contractorStore);
     setPandamartCfg(pandamartStore);
-  }, [modId, rentStore, contractorStore, pandamartStore]);
+    setMapCfg(mapStore);
+  }, [modId, rentStore, contractorStore, pandamartStore, mapStore]);
 
   if (!modId) return null;
 
@@ -132,13 +138,18 @@ export function GameplayModDrawer({
         ? contractorCfg.language.toLowerCase() === "en"
           ? "en"
           : "ar"
-        : pandamartCfg.language.toLowerCase() === "en"
-          ? "en"
-          : "ar";
+        : modId === "wiiz-map"
+          ? mapCfg.language.toLowerCase() === "en"
+            ? "en"
+            : "ar"
+          : pandamartCfg.language.toLowerCase() === "en"
+            ? "en"
+            : "ar";
 
   const setActiveLang = (language: "ar" | "en") => {
     if (modId === "wiiz-rent") setRentCfg((c) => ({ ...c, language }));
     else if (modId === "wiiz-contractor") setContractorCfg((c) => ({ ...c, language }));
+    else if (modId === "wiiz-map") setMapCfg((c) => ({ ...c, language }));
     else setPandamartCfg((c) => ({ ...c, language }));
   };
 
@@ -147,6 +158,8 @@ export function GameplayModDrawer({
       await saveRentSettings({ ...rentCfg, language: activeLang });
     } else if (modId === "wiiz-contractor") {
       await saveContractorSettings({ ...contractorCfg, language: activeLang });
+    } else if (modId === "wiiz-map") {
+      await saveMapSettings({ ...mapCfg, language: activeLang });
     } else {
       await savePandaMartSettings({ ...pandamartCfg, language: activeLang });
     }
@@ -315,6 +328,30 @@ export function GameplayModDrawer({
                 </GuideRow>
               </div>
             )}
+
+            {modId === "wiiz-map" && (
+              <div className="space-y-2.5 text-[12px]">
+                <GuideRow label={isAr ? "فتح تطبيق الخريطة التفاعلية من الجوال" : "Open Interactive Map phone app"}>
+                  <PsDpadIcon highlight="up" />
+                  <span className="text-[11px] font-bold text-fg-faint">→</span>
+                  <span className="rounded border border-orange-400/45 bg-orange-400/12 px-2 py-0.5 text-[10.5px] font-extrabold text-orange-300">
+                    {activeLang === "ar" ? "الخريطة" : "Map"}
+                  </span>
+                </GuideRow>
+                <GuideRow label={isAr ? "إظهار / إخفاء أي فئة بأيقونتها الحقيقية" : "Toggle any category with its real icon"}>
+                  <PsFaceIcon symbol="cross" />
+                </GuideRow>
+                <GuideRow label={isAr ? "تحديد GPS لأقرب عنصر متبقٍ" : "Set GPS to nearest uncollected"}>
+                  <PsFaceIcon symbol="triangle" />
+                </GuideRow>
+                <GuideRow label={isAr ? "تغيير نطاق المسافة" : "Cycle distance range"}>
+                  <PsFaceIcon symbol="square" />
+                </GuideRow>
+                <GuideRow label={isAr ? "رجوع أو إغلاق القائمة" : "Back or close panel"}>
+                  <PsFaceIcon symbol="circle" />
+                </GuideRow>
+              </div>
+            )}
           </div>
 
           {/* 3. Mod-specific Options */}
@@ -450,6 +487,65 @@ export function GameplayModDrawer({
               {isAr
                 ? "يدعم حراج وايكيا التبديل الفوري بين العربية والإنجليزية عبر الكتالوج المدمج، ويعمل بالكامل مع جميع مودات Wiiz بدون أي تعارض في الأزرار أو الملفات."
                 : "Haraj & IKEA support instant Arabic & English catalog switching and run alongside all other Wiiz mods with zero hotkey or file conflicts."}
+            </div>
+          )}
+
+          {modId === "wiiz-map" && (
+            <div className="space-y-4 border-t border-line/70 pt-4">
+              <SettingRow
+                label={isAr ? "نطاق إظهار المواقع حول اللاعب" : "Display range around player"}
+                description={
+                  isAr
+                    ? "عرض أقرب المواقع في كل الخريطة أو حصرها بمسافة محددة حولك."
+                    : "Show closest spots across the map or limit to a radius around you."
+                }
+                control={
+                  <Segmented<string>
+                    ariaLabel="map range"
+                    value={String(mapCfg.rangeM)}
+                    onChange={(v) => setMapCfg((c) => ({ ...c, rangeM: Number(v) }))}
+                    options={[
+                      { value: "0", label: isAr ? "الكل" : "All" },
+                      { value: "3000", label: isAr ? "3 كم" : "3km" },
+                      { value: "1500", label: isAr ? "1.5 كم" : "1.5km" },
+                      { value: "500", label: isAr ? "500 م" : "500m" },
+                    ]}
+                  />
+                }
+              />
+
+              <SettingRow
+                label={isAr ? "إخفاء العناصر التي جمعتها تلقائياً" : "Auto-hide collected items"}
+                description={
+                  isAr
+                    ? "تختفي الأيقونة تلقائياً من الخريطة بمجرد جمعها ويتم حفظ التقدم."
+                    : "Automatically hides pins once collected and saves progress across restarts."
+                }
+                control={
+                  <Toggle
+                    checked={mapCfg.hideFound}
+                    onChange={(hideFound) => setMapCfg((c) => ({ ...c, hideFound }))}
+                    label="Hide found"
+                  />
+                }
+              />
+
+              <div className="space-y-2 rounded-lg border border-line/70 bg-well/45 p-3">
+                <div className="text-[12.5px] font-semibold text-fg">
+                  {isAr ? "زر التسجيل اليدوي عند الاقتراب" : "Manual mark key when nearby"}
+                </div>
+                <p className="text-[11px] text-fg-muted">
+                  {isAr
+                    ? "المقتنيات تُسجَّل تلقائياً عند الوقوف عندها، وهذا الزر لتسجيل الأسرار والقفزات يدوياً."
+                    : "Collectibles auto-track on pickup; use this key to manually mark secrets or jumps."}
+                </p>
+                <KeyPickerPills
+                  value={mapCfg.keyMark}
+                  options={MAP_MARK_KEYS}
+                  reservedKeys={[menuKeyInUse, "INSERT", "F6"]}
+                  onChange={(keyMark) => setMapCfg((c) => ({ ...c, keyMark }))}
+                />
+              </div>
             </div>
           )}
         </div>

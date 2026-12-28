@@ -21,6 +21,7 @@ import type {
   LocalizationStatusReport,
   LocalizationUpdateInfo,
   LocalizationVerifyReport,
+  MapConfig,
   MenuConfig,
   ModStatusReport,
   NrDllVersionOption,
@@ -43,6 +44,7 @@ export const backend = {
   openFolder: (path: string) => invoke<void>("open_folder", { path }),
 
   // Mod Menu
+  refreshStatuses: () => invoke<ModStatusReport[]>("refresh_statuses"),
   installMod: (modId: string) => invoke<ModStatusReport>("install_mod", { modId }),
   uninstallMod: (modId: string) => invoke<ModStatusReport>("uninstall_mod", { modId }),
   verifyMod: (modId: string) => invoke<VerifyReport>("verify_mod", { modId }),
@@ -68,6 +70,8 @@ export const backend = {
     invoke<PandaMartConfig>("save_pandamart_settings", { config }),
   saveCharacterEditorSettings: (config: CharacterEditorConfig) =>
     invoke<CharacterEditorConfig>("save_character_editor_settings", { config }),
+  saveMapSettings: (config: MapConfig) =>
+    invoke<MapConfig>("save_map_settings", { config }),
 
   // Wiiz Police
   getPoliceSettings: () => invoke<PoliceConfig>("get_police_settings"),

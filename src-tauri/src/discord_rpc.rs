@@ -28,7 +28,8 @@ auto_update_rc = off\n";
 }
 
 /// Ensures ViceHook.dll (and xinput1_4.dll on loader ports) is present when Discord RPC
-/// is installed standalone. Never overwrites an already-present ViceHook.dll or xinput1_4.dll.
+/// is installed standalone, and registers shared ownership even when already present on disk
+/// so uninstalling Menu or Localization never breaks Discord RPC.
 pub fn ensure_shared_runtime_on_install(
     port: &PortInfo,
     owned_files: &mut Vec<OwnedFile>,
@@ -52,6 +53,14 @@ pub fn ensure_shared_runtime_on_install(
                 sha256: sha256_bytes(&vh_bytes),
             });
         }
+    } else if mods_vh.is_file() {
+        if let Ok(live_hash) = crate::packages::sha256_file(&mods_vh) {
+            owned_files.push(OwnedFile {
+                archive_path: "mods/ViceHook.dll".to_string(),
+                target_path: mods_vh.to_string_lossy().to_string(),
+                sha256: live_hash,
+            });
+        }
     }
 
     if let Some(ref loader_dir) = port.loader_dir {
@@ -68,6 +77,12 @@ pub fn ensure_shared_runtime_on_install(
                     sha256: sha256_bytes(&xi_bytes),
                 });
             }
+        } else if let Ok(live_hash) = crate::packages::sha256_file(&loader_xi) {
+            owned_files.push(OwnedFile {
+                archive_path: "loader/xinput1_4.dll".to_string(),
+                target_path: loader_xi.to_string_lossy().to_string(),
+                sha256: live_hash,
+            });
         }
     }
 

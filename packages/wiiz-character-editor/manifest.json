@@ -1,15 +1,15 @@
-{
+﻿{
     "id":  "wiiz-character-editor",
-    "version":  "0.6.0-ar.1",
-    "payload_sha256":  "8aaf346c3849854eb3ff2f1a2b92f93eefbdf1b06f1d26bcd4039170bd87e298",
-    "payload_size":  2406545,
-    "installed_size":  4594780,
+    "version":  "0.6.0-ar.5",
+    "payload_sha256":  "79838936fa8fbfae63607040d1529b8a173609577ff7979733c09bed367590da",
+    "payload_size":  2440412,
+    "installed_size":  4663900,
     "file_count":  2,
     "files":  [
                   {
                       "archive_path":  "mods/WiizWardrobe.asi",
-                      "size":  4594688,
-                      "sha256":  "c5b05dbc008a0cd25dea3a7d6b5f76ae5a3d447ada53879890f90862e9f2ab30"
+                      "size":  4663808,
+                      "sha256":  "4bbf488560bb7677f819d43e7f74fcc0751c7fabed922336bf586a8848c54eab"
                   },
                   {
                       "archive_path":  "mods/WiizWardrobe.toml",

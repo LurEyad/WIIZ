@@ -1,7 +1,7 @@
 use crate::customize;
 use crate::packages::{get_embedded_package, sha256_bytes, sha256_file, ManifestFile, PackageManifest};
 use crate::port::{PortInfo, PortKind};
-use crate::settings::{backups_dir, installs_dir};
+use crate::settings::{backups_dir, installs_dir, port_backups_dir};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -118,7 +118,7 @@ pub fn other_mods_protected_paths(port: &PortInfo, exclude_mod_id: &str) -> Hash
             continue;
         };
         let mod_id = val.get("modId").and_then(|v| v.as_str()).unwrap_or("");
-        if mod_id == exclude_mod_id {
+        if mod_id == exclude_mod_id || mod_id == "_port_config" || mod_id.is_empty() {
             continue;
         }
         let rec_root = val.get("portRoot").and_then(|v| v.as_str()).unwrap_or("");
@@ -142,8 +142,214 @@ pub fn other_mods_protected_paths(port: &PortInfo, exclude_mod_id: &str) -> Hash
                 }
             }
         }
+        if let Some(arr) = val.get("sharedFiles").and_then(|v| v.as_array()) {
+            for item in arr {
+                if let Some(tp) = item.as_str() {
+                    protected.insert(tp.to_ascii_lowercase());
+                }
+            }
+        }
     }
     protected
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PortConfigRecord {
+    mod_id: String,
+    port_root: String,
+    mods_dir: String,
+    #[serde(default)]
+    backups: HashMap<String, String>,
+    #[serde(default)]
+    created_darner_settings: Option<String>,
+}
+
+fn port_config_record_path(port: &PortInfo) -> Result<PathBuf, String> {
+    Ok(installs_dir()?.join(format!("{}___port_config.json", port.port_key)))
+}
+
+fn load_port_config_record(port: &PortInfo) -> Option<PortConfigRecord> {
+    let path = port_config_record_path(port).ok()?;
+    let raw = fs::read_to_string(path).ok()?;
+    serde_json::from_str(&raw).ok()
+}
+
+fn save_port_config_record(port: &PortInfo, rec: &PortConfigRecord) -> Result<(), String> {
+    let path = port_config_record_path(port)?;
+    let tmp = path.with_extension("json.tmp");
+    let json = serde_json::to_string_pretty(rec)
+        .map_err(|e| format!("Failed to serialize port config record: {e}"))?;
+    fs::write(&tmp, json).map_err(|e| format!("Failed to write port config record: {e}"))?;
+    fs::rename(&tmp, &path).map_err(|e| format!("Failed to save port config record: {e}"))?;
+    Ok(())
+}
+
+/// Returns true if ANY other Wiiz-managed mod is currently installed on `port`.
+pub(crate) fn any_other_mod_installed_on_port(port: &PortInfo, exclude_mod_ids: &[&str]) -> bool {
+    let Ok(dir) = installs_dir() else {
+        return false;
+    };
+    let Ok(entries) = fs::read_dir(&dir) else {
+        return false;
+    };
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if p.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let Ok(raw) = fs::read_to_string(&p) else {
+            continue;
+        };
+        let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw) else {
+            continue;
+        };
+        let mod_id = val.get("modId").and_then(|v| v.as_str()).unwrap_or("");
+        if mod_id.is_empty()
+            || mod_id == "_port_config"
+            || exclude_mod_ids.iter().any(|&ex| ex == mod_id)
+        {
+            continue;
+        }
+        let rec_root = val.get("portRoot").and_then(|v| v.as_str()).unwrap_or("");
+        let rec_mods = val.get("modsDir").and_then(|v| v.as_str()).unwrap_or("");
+        let same_port = rec_root.eq_ignore_ascii_case(&port.root_path)
+            || (!rec_mods.is_empty() && rec_mods.eq_ignore_ascii_case(&port.mods_dir));
+        if same_port {
+            return true;
+        }
+    }
+    false
+}
+
+/// Centralized, port-level launcher/config enablement (`DARNER_MODS=1` and `LARP_NO_MODS=0`).
+/// Backs up original files ONCE per port so installing 2+ mods never clobbers the original backup
+/// and removing a single mod never disables mods for remaining Wiiz mods.
+pub(crate) fn ensure_port_mods_enabled(port: &PortInfo) -> Result<(), String> {
+    let backup_root = port_backups_dir(&port.port_key, "_port_config")?;
+    let mut rec = load_port_config_record(port).unwrap_or_else(|| PortConfigRecord {
+        mod_id: "_port_config".to_string(),
+        port_root: port.root_path.clone(),
+        mods_dir: port.mods_dir.clone(),
+        backups: HashMap::new(),
+        created_darner_settings: None,
+    });
+
+    if port.kind == PortKind::Darner {
+        if let Some(ref home) = port.darner_home {
+            enable_darner_mods(
+                Path::new(home),
+                &backup_root,
+                &mut rec.backups,
+                &mut rec.created_darner_settings,
+            )?;
+        }
+    }
+
+    if matches!(
+        port.kind,
+        PortKind::Tequila | PortKind::Vodka | PortKind::Whiskey | PortKind::Larp | PortKind::Custom
+    ) {
+        enable_larp_cmd_mods(Path::new(&port.root_path), &backup_root, &mut rec.backups)?;
+    }
+
+    if !rec.backups.is_empty() || rec.created_darner_settings.is_some() {
+        save_port_config_record(port, &rec)?;
+    }
+    Ok(())
+}
+
+/// Adopts a legacy per-mod `darner-settings.txt` or `.cmd` backup into `_port_config` when
+/// another mod is still installed, ensuring clean restoration once the last mod is removed.
+fn adopt_legacy_port_config_backup(
+    port: &PortInfo,
+    target_str: &str,
+    backup_str: &str,
+    created_ds: Option<&str>,
+) {
+    let Ok(backup_root) = port_backups_dir(&port.port_key, "_port_config") else {
+        return;
+    };
+    let mut rec = load_port_config_record(port).unwrap_or_else(|| PortConfigRecord {
+        mod_id: "_port_config".to_string(),
+        port_root: port.root_path.clone(),
+        mods_dir: port.mods_dir.clone(),
+        backups: HashMap::new(),
+        created_darner_settings: None,
+    });
+    if !target_str.is_empty() && !rec.backups.contains_key(target_str) {
+        let src = Path::new(backup_str);
+        if src.is_file() {
+            let fname = src
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("config.bak");
+            let dst = backup_root.join(fname);
+            if fs::create_dir_all(&backup_root).is_ok() && fs::copy(src, &dst).is_ok() {
+                rec.backups
+                    .insert(target_str.to_string(), dst.to_string_lossy().to_string());
+            }
+        }
+    }
+    if rec.created_darner_settings.is_none() {
+        if let Some(ds) = created_ds {
+            rec.created_darner_settings = Some(ds.to_string());
+        }
+    }
+    if !rec.backups.is_empty() || rec.created_darner_settings.is_some() {
+        let _ = save_port_config_record(port, &rec);
+    }
+}
+
+fn is_port_launch_config_path(path_str: &str) -> bool {
+    let lc = path_str.to_ascii_lowercase();
+    lc.ends_with("\\darner-settings.txt")
+        || lc.ends_with("/darner-settings.txt")
+        || lc.ends_with(".cmd")
+        || lc.ends_with(".bat")
+}
+
+/// Restores `darner-settings.txt` and `Play-*.cmd` backups (or deletes Wiiz-created
+/// `darner-settings.txt`) ONLY when NO other Wiiz mod remains installed on `port`.
+pub(crate) fn maybe_restore_port_mods_config(
+    port: &PortInfo,
+    exclude_mod_ids: &[&str],
+) -> Result<(), String> {
+    if any_other_mod_installed_on_port(port, exclude_mod_ids) {
+        return Ok(());
+    }
+    let Some(rec) = load_port_config_record(port) else {
+        return Ok(());
+    };
+    for (target_str, backup_str) in &rec.backups {
+        let bak = Path::new(backup_str);
+        let dst = Path::new(target_str);
+        if bak.is_file() {
+            if let Some(parent) = dst.parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            let tmp = dst.with_extension("wiiz_restore_tmp");
+            if fs::copy(bak, &tmp).and_then(|_| fs::rename(&tmp, dst)).is_err() {
+                let _ = fs::remove_file(&tmp);
+                fs::copy(bak, dst)
+                    .map_err(|e| format!("Failed to restore {target_str}: {e}"))?;
+            }
+            let _ = fs::remove_file(bak);
+        }
+    }
+    if let Some(ref ds_path) = rec.created_darner_settings {
+        let p = Path::new(ds_path);
+        if p.is_file() {
+            let _ = fs::remove_file(p);
+        }
+    }
+    if let Ok(rp) = port_config_record_path(port) {
+        let _ = fs::remove_file(rp);
+    }
+    if let Ok(bdir) = port_backups_dir(&port.port_key, "_port_config") {
+        let _ = fs::remove_dir_all(bdir);
+    }
+    Ok(())
 }
 
 fn save_record_for(port: &PortInfo, record: &InstallRecord) -> Result<(), String> {
@@ -189,6 +395,12 @@ pub fn map_target_path(port: &PortInfo, archive_path: &str) -> Result<Option<Pat
     }
     if let Some(rest) = archive_path.strip_prefix("mods/") {
         return safe_join(Path::new(&port.mods_dir), rest).map(Some);
+    }
+    if let Some(rest) = archive_path.strip_prefix("plugins/") {
+        if !crate::vise::port_supports_vise(port) {
+            return Ok(None);
+        }
+        return safe_join(&crate::vise::vise_root_for(port).join("plugins"), rest).map(Some);
     }
     Err(format!("Unsupported archive prefix: {archive_path}"))
 }
@@ -242,9 +454,17 @@ pub fn inspect_status(port: &PortInfo, mod_id: &str) -> Result<ModStatusReport, 
         "broken"
     };
 
-    // Embedded package updates can replace files without changing their paths. Compare the version
-    // recorded at install time so the launcher offers an update instead of reporting the old menu as current.
-    if status == "installed"
+    // Embedded package updates can replace files or add new bundled files (e.g. Interactive Map).
+    // Compare the version recorded at install time so the launcher offers an update instead of
+    // reporting an older intact install as broken or current.
+    if (status == "installed"
+        || (status == "broken"
+            && record.as_ref().is_some_and(|r| {
+                !r.owned_files.is_empty()
+                    && r.owned_files
+                        .iter()
+                        .all(|f| Path::new(&f.target_path).is_file())
+            })))
         && record
             .as_ref()
             .is_some_and(|r| r.version != pkg.manifest.version)
@@ -356,6 +576,76 @@ fn prune_empty_dirs(paths: &[PathBuf], port: &PortInfo) {
     }
 }
 
+/// Ensures top-level `.cmd`/`.bat` launch scripts (e.g. `Play-Tequila.cmd`, `Play-Tequila-3070.cmd`,
+/// `Play-Vodka.cmd`, `Play-SeriesX.cmd`) do not force `LARP_NO_MODS=1`, backing up any modified
+/// script so Uninstall restores it 1:1.
+pub(crate) fn enable_larp_cmd_mods(
+    port_root: &Path,
+    backup_root: &Path,
+    backups: &mut HashMap<String, String>,
+) -> Result<(), String> {
+    let Ok(entries) = fs::read_dir(port_root) else {
+        return Ok(());
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_file() {
+            continue;
+        }
+        let ext = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if ext != "cmd" && ext != "bat" {
+            continue;
+        }
+        let Ok(raw) = fs::read_to_string(&path) else {
+            continue;
+        };
+        if !raw.to_ascii_uppercase().contains("LARP_NO_MODS=1") {
+            continue;
+        }
+        let mut changed = false;
+        let mut out_lines: Vec<String> = Vec::new();
+        let nl = if raw.contains("\r\n") { "\r\n" } else { "\n" };
+        for line in raw.replace("\r\n", "\n").split('\n') {
+            if let Some(pos) = line.to_ascii_uppercase().find("LARP_NO_MODS=1") {
+                let mut replaced = String::with_capacity(line.len());
+                replaced.push_str(&line[..pos]);
+                replaced.push_str(&line[pos..pos + 13]);
+                replaced.push('0');
+                replaced.push_str(&line[pos + 14..]);
+                out_lines.push(replaced);
+                changed = true;
+            } else {
+                out_lines.push(line.to_string());
+            }
+        }
+        if !changed {
+            continue;
+        }
+        let target_str = path.to_string_lossy().to_string();
+        if !backups.contains_key(&target_str) {
+            let fname = path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("launch.cmd");
+            let bak = backup_root.join(format!("cmd__{fname}"));
+            fs::create_dir_all(backup_root)
+                .map_err(|e| format!("Failed to create backup folder: {e}"))?;
+            fs::copy(&path, &bak)
+                .map_err(|e| format!("Failed to back up {fname}: {e}"))?;
+            backups.insert(target_str, bak.to_string_lossy().to_string());
+        }
+        let tmp = path.with_extension("wiiz_tmp");
+        fs::write(&tmp, out_lines.join(nl))
+            .and_then(|_| fs::rename(&tmp, &path))
+            .map_err(|e| format!("Failed to update {}: {e}", path.display()))?;
+    }
+    Ok(())
+}
+
 /// Ensures `DARNER_MODS=1` is enabled in `%LOCALAPPDATA%\darner\darner-settings.txt`,
 /// backing up the original file if it existed so Uninstall can restore it 1:1.
 pub(crate) fn enable_darner_mods(
@@ -455,9 +745,7 @@ pub(crate) fn install_mod_core(
     port: &PortInfo,
     mod_id: &str,
 ) -> Result<ModStatusReport, String> {
-    if !port.valid {
-        return Err("Selected port folder does not exist".to_string());
-    }
+    crate::port::ensure_port_dirs(port)?;
 
     let pkg = get_embedded_package(mod_id)?;
     let manifest: &PackageManifest = &pkg.manifest;
@@ -494,11 +782,11 @@ pub(crate) fn install_mod_core(
     let mut created_config_path = existing_record
         .as_ref()
         .and_then(|r| r.created_config_path.clone());
-    let mut created_darner_settings = existing_record
+    let created_darner_settings = existing_record
         .as_ref()
         .and_then(|r| r.created_darner_settings.clone());
 
-    let backup_root = backups_dir(mod_id)?;
+    let backup_root = port_backups_dir(&port.port_key, mod_id)?;
     let total = required_entries(port, manifest).len().max(1);
     let mut owned_files = Vec::with_capacity(total + 1);
     let mut written_targets: Vec<PathBuf> = Vec::with_capacity(total + 1);
@@ -613,19 +901,11 @@ pub(crate) fn install_mod_core(
         }
     }
 
-    // For darner: ensure `DARNER_MODS=1` in `%LOCALAPPDATA%\darner\darner-settings.txt`.
-    if port.kind == PortKind::Darner {
-        if let Some(ref home) = port.darner_home {
-            if let Err(e) = enable_darner_mods(
-                Path::new(home),
-                &backup_root,
-                &mut backups,
-                &mut created_darner_settings,
-            ) {
-                rollback_partial_install(&written_targets, &session_backups, &previously_owned);
-                return Err(e);
-            }
-        }
+    // Ensure port-level mod loading is enabled (`DARNER_MODS=1` on Darner, `LARP_NO_MODS=0` on
+    // Tequila / VODKA / WHISKEY / LARP) using centralized, multi-mod-safe backup tracking.
+    if let Err(e) = ensure_port_mods_enabled(port) {
+        rollback_partial_install(&written_targets, &session_backups, &previously_owned);
+        return Err(e);
     }
 
     // Clean up any stale files owned by a previous version of this same mod (e.g. Kerosene -> WiizMenu rename)
@@ -727,6 +1007,19 @@ pub(crate) fn install_mod_core(
     };
     save_record_for(port, &record)?;
 
+    // Clean up any legacy Ayla.asi files if upgrading from an earlier local test build.
+    if mod_id == "wiiz-menu" {
+        let plugins_dir = crate::vise::vise_root_for(port).join("plugins");
+        let ayla_asi = plugins_dir.join("Ayla.asi");
+        if ayla_asi.is_file() {
+            let _ = fs::remove_file(&ayla_asi);
+        }
+        let ayla_dir = plugins_dir.join("Ayla");
+        if ayla_dir.is_dir() {
+            let _ = fs::remove_dir_all(&ayla_dir);
+        }
+    }
+
     inspect_status(port, mod_id)
 }
 
@@ -763,10 +1056,20 @@ pub fn uninstall_mod(port: &PortInfo, mod_id: &str) -> Result<ModStatusReport, S
     }
 
     // 2. Remove files Wiiz created from scratch (never removes pre-existing user files).
+    let others_remain = any_other_mod_installed_on_port(port, &[mod_id]);
     if let Some(ref rec) = record {
-        for opt_path in [&rec.created_config_path, &rec.created_darner_settings] {
-            if let Some(p_str) = opt_path {
-                let p = PathBuf::from(p_str);
+        if let Some(ref p_str) = rec.created_config_path {
+            let p = PathBuf::from(p_str);
+            if p.is_file() {
+                let _ = fs::remove_file(&p);
+                targets.push(p);
+            }
+        }
+        if let Some(ref ds_str) = rec.created_darner_settings {
+            if others_remain {
+                adopt_legacy_port_config_backup(port, "", "", Some(ds_str));
+            } else {
+                let p = PathBuf::from(ds_str);
                 if p.is_file() {
                     let _ = fs::remove_file(&p);
                     targets.push(p);
@@ -792,6 +1095,14 @@ pub fn uninstall_mod(port: &PortInfo, mod_id: &str) -> Result<ModStatusReport, S
             let _ = fs::remove_file(&stray_settings);
             targets.push(stray_settings);
         }
+        let ayla_asi = crate::vise::vise_root_for(port).join("plugins").join("Ayla.asi");
+        if ayla_asi.is_file() {
+            let _ = fs::remove_file(&ayla_asi);
+        }
+        let ayla_dir = crate::vise::vise_root_for(port).join("plugins").join("Ayla");
+        if ayla_dir.is_dir() {
+            let _ = fs::remove_dir_all(&ayla_dir);
+        }
     }
     if mod_id == crate::cars::CARS_MOD_ID {
         crate::cars::cleanup_port_on_uninstall(port);
@@ -814,22 +1125,40 @@ pub fn uninstall_mod(port: &PortInfo, mod_id: &str) -> Result<ModStatusReport, S
         }
     }
 
-    // 3. Restore EVERY pre-existing backed-up file to its exact original location.
+    // 3. Restore EVERY pre-existing backed-up file to its exact original location
+    //    (skipping shared files still protected by other mods, and deferring launch configs
+    //     such as darner-settings.txt / Play-*.cmd until the LAST Wiiz mod is removed).
     if let Some(ref rec) = record {
         for (target_str, backup_str) in &rec.backups {
+            let target_lc = target_str.to_ascii_lowercase();
+            if protected.contains(&target_lc) {
+                continue;
+            }
+            if others_remain && is_port_launch_config_path(target_str) {
+                adopt_legacy_port_config_backup(port, target_str, backup_str, None);
+                continue;
+            }
             let bak = Path::new(backup_str);
             let dst = Path::new(target_str);
             if bak.is_file() {
                 if let Some(parent) = dst.parent() {
                     let _ = fs::create_dir_all(parent);
                 }
-                fs::copy(bak, dst)
-                    .map_err(|e| format!("Failed to restore backed-up file {target_str}: {e}"))?;
+                let tmp = dst.with_extension("wiiz_restore_tmp");
+                if fs::copy(bak, &tmp).and_then(|_| fs::rename(&tmp, dst)).is_err() {
+                    let _ = fs::remove_file(&tmp);
+                    fs::copy(bak, dst)
+                        .map_err(|e| format!("Failed to restore backed-up file {target_str}: {e}"))?;
+                }
                 let _ = fs::remove_file(bak);
             }
         }
-        if let Ok(bdir) = backups_dir(mod_id) {
+        if let Ok(bdir) = port_backups_dir(&port.port_key, mod_id) {
             let _ = fs::remove_dir_all(bdir);
+        }
+        // Only clean up legacy non-port-isolated backup folder if empty (never wipe another port's backups).
+        if let Ok(legacy_bdir) = backups_dir(mod_id) {
+            let _ = fs::remove_dir(legacy_bdir);
         }
     }
 
@@ -848,6 +1177,17 @@ pub fn uninstall_mod(port: &PortInfo, mod_id: &str) -> Result<ModStatusReport, S
                 let _ = fs::remove_file(leg);
             }
         }
+    }
+
+    // 5. If VISE gameplay mods are still installed and xinput1_4.dll was just removed,
+    //    immediately ensure VISE's xinput1_4.dll is active so remaining VISE mods keep working.
+    let _ = crate::vise::ensure_vise_loader_after_other_uninstall(port);
+
+    // 6. Restore port launch configs (`darner-settings.txt` / `Play-*.cmd`) ONLY if no Wiiz mods remain!
+    let _ = maybe_restore_port_mods_config(port, &[mod_id]);
+
+    if mod_id == "wiiz-menu" && crate::vise::port_supports_vise(port) {
+        let _ = crate::vise::uninstall_vise_core_if_unused(port, "wiiz-menu");
     }
 
     inspect_status(port, mod_id)
@@ -1030,5 +1370,80 @@ mod tests {
         assert!(temp.join("vodka.exe").is_file());
 
         let _ = fs::remove_dir_all(&temp);
+    }
+
+    #[test]
+    fn fresh_install_on_tequila_flips_larp_no_mods_and_larp_bin_layout_works() {
+        let base = std::env::temp_dir().join(format!(
+            "wiiz_multiport_install_test_{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let _ = fs::remove_dir_all(&base);
+
+        // 1. Tequila with LARP_NO_MODS=1 in Play-Tequila-3070.cmd
+        let teq_dir = base.join("Tequila");
+        fs::create_dir_all(&teq_dir).unwrap();
+        fs::write(teq_dir.join("tequila.exe"), b"MZ").unwrap();
+        let cmd_path = teq_dir.join("Play-Tequila-3070.cmd");
+        fs::write(&cmd_path, "@echo off\r\nset LARP_NO_MODS=1\r\ntequila.exe\r\n").unwrap();
+
+        let teq = PortInfo::from_root(&teq_dir, PortKind::Tequila);
+        let rep = install_mod_core(None, &teq, "wiiz-menu").unwrap();
+        assert_eq!(rep.status, "installed");
+        assert!(teq_dir.join("xinput1_4.dll").is_file());
+        assert!(teq_dir.join("mods").join("ViceHook.dll").is_file());
+        assert!(teq_dir.join("mods").join("WiizMenu.asi").is_file());
+        assert!(!teq_dir.join("plugins").join("Ayla.asi").exists());
+        let cmd_after = fs::read_to_string(&cmd_path).unwrap();
+        assert!(cmd_after.contains("LARP_NO_MODS=0"), "Expected LARP_NO_MODS=0, got: {cmd_after}");
+
+        uninstall_mod(&teq, "wiiz-menu").unwrap();
+        let cmd_restored = fs::read_to_string(&cmd_path).unwrap();
+        assert!(cmd_restored.contains("LARP_NO_MODS=1"), "Expected original LARP_NO_MODS=1 restored");
+
+        // 2. LARP with bin\larp.exe layout (loader & VISE root in bin\, mods in root\mods\)
+        let larp_dir = base.join("LARP");
+        fs::create_dir_all(larp_dir.join("bin")).unwrap();
+        fs::write(larp_dir.join("bin").join("larp.exe"), b"MZ").unwrap();
+        let larp = PortInfo::from_root(&larp_dir, PortKind::Larp);
+        let lrep = install_mod_core(None, &larp, "wiiz-menu").unwrap();
+        assert_eq!(lrep.status, "installed");
+        assert!(larp_dir.join("bin").join("xinput1_4.dll").is_file());
+        assert!(larp_dir.join("mods").join("WiizMenu.asi").is_file());
+        crate::vise::ensure_vise_core_installed(&larp).unwrap();
+        assert!(larp_dir.join("bin").join("vise_core.dll").is_file());
+        assert!(larp_dir.join("mods").join("ViseLoader.dll").is_file());
+        crate::vise::uninstall_vise_core_if_unused(&larp, "").unwrap();
+        uninstall_mod(&larp, "wiiz-menu").unwrap();
+
+        // 3. Brand-new Darner home that does NOT exist on disk yet!
+        let dar_home = base.join("FreshDarnerHome");
+        assert!(!dar_home.exists());
+        let dar = PortInfo {
+            kind: PortKind::Darner,
+            label: "DARNER".to_string(),
+            port_key: crate::port::compute_port_key(&dar_home),
+            root_path: dar_home.to_string_lossy().to_string(),
+            loader_dir: None,
+            mods_dir: dar_home.join("mods").to_string_lossy().to_string(),
+            darner_home: Some(dar_home.to_string_lossy().to_string()),
+            open_key: "F6".to_string(),
+            source_layout: None,
+            has_native_arabic_hook: false,
+            valid: true,
+        };
+        let drep = install_mod_core(None, &dar, "wiiz-menu").unwrap();
+        assert_eq!(drep.status, "installed");
+        assert!(!dar_home.join("xinput1_4.dll").exists());
+        assert!(dar_home.join("mods").join("WiizMenu.asi").is_file());
+        assert!(!dar_home.join("plugins").join("Ayla.asi").exists());
+        let ds = fs::read_to_string(dar_home.join("darner-settings.txt")).unwrap();
+        assert!(ds.contains("DARNER_MODS=1"));
+        uninstall_mod(&dar, "wiiz-menu").unwrap();
+
+        let _ = fs::remove_dir_all(&base);
     }
 }

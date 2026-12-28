@@ -350,6 +350,55 @@ export function CharacterEditorHeroControls({
   );
 }
 
+/** Hero control strip for Wiiz Interactive Map */
+export function MapHeroControls({
+  locale,
+}: {
+  locale: "ar" | "en";
+  keyOpen?: string;
+  keyGps?: string;
+  padOpen?: boolean;
+}) {
+  const isAr = locale === "ar";
+  return (
+    <div className="flex flex-wrap items-start gap-5">
+      {/* Open Phone -> Map app */}
+      <div className="flex flex-col items-center">
+        <span dir="ltr" className="inline-flex h-[24px] items-center gap-1.5">
+          <PsDpadIcon highlight="up" />
+          <span className="text-[11px] font-bold text-fg-muted">→</span>
+          <span className="inline-flex h-[22px] items-center rounded-[5px] border border-orange-400/45 bg-orange-400/12 px-2 text-[11px] font-extrabold text-orange-300">
+            {isAr ? "الخريطة" : "Map"}
+          </span>
+        </span>
+        <span className="mt-1 text-[10.5px] font-semibold text-fg-muted">
+          {isAr ? "تطبيق الجوال" : "Phone app"}
+        </span>
+      </div>
+
+      {/* Toggle icons ON/OFF */}
+      <div className="flex flex-col items-center">
+        <span dir="ltr" className="inline-flex h-[24px] items-center gap-1.5">
+          <PsFaceIcon symbol="cross" />
+        </span>
+        <span className="mt-1 text-[10.5px] font-semibold text-fg-muted">
+          {isAr ? "إظهار / إخفاء" : "Toggle ON/OFF"}
+        </span>
+      </div>
+
+      {/* Nearest GPS */}
+      <div className="flex flex-col items-center">
+        <span dir="ltr" className="inline-flex h-[24px] items-center gap-1.5">
+          <PsFaceIcon symbol="triangle" />
+        </span>
+        <span className="mt-1 text-[10.5px] font-semibold text-fg-muted">
+          {isAr ? "أقرب موقع GPS" : "Nearest GPS"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /** PlayStation L3 / R3 analog stick press button */
 export function PsStickIcon({ label }: { label: "L3" | "R3" }) {
   return (
