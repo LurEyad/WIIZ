@@ -45,6 +45,49 @@
 - **حماية وفحص سلامة شامل:** نسخ احتياطي تلقائي للملفات الأصلية، فحص سلامة المودات، وإزالة نظيفة 100%.
 - **تحديث تلقائي:** ينبّهك اللانشر تلقائياً فور صدور أي إصدار جديد ويتيح التحديث بضغطة زر.
 
+---
+
+## لقطات من داخل اللعبة
+
+<table align="center" width="100%">
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/menu.jpg"><img src="docs/screenshots/menu.jpg" alt="المنيو" width="100%" /></a><br />
+      <strong>المنيو</strong><br />
+      <sub>قائمة تحكم عربية كاملة باللعبة والسيارات والطقس</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/wardrobe.jpg"><img src="docs/screenshots/wardrobe.jpg" alt="محرر الأزياء" width="100%" /></a><br />
+      <strong>محرر الأزياء</strong><br />
+      <sub>خزانة ملابس كاملة مع معاينة فورية وحفظ دائم للأطقم</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/map-app.jpg"><img src="docs/screenshots/map-app.jpg" alt="تطبيق الخريطة التفاعلية" width="100%" /></a><br />
+      <strong>تطبيق الخريطة التفاعلية</strong><br />
+      <sub>اختيار المقتنيات والمركبات والأسرار مباشرة من الجوال</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/map-icons.jpg"><img src="docs/screenshots/map-icons.jpg" alt="الخريطة التفاعلية" width="100%" /></a><br />
+      <strong>أيقونات الخريطة الحقيقية</strong><br />
+      <sub>عرض أكثر من 10,500 موقعاً على الخريطة مع توجيه GPS</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/blackmarket.jpg"><img src="docs/screenshots/blackmarket.jpg" alt="بلاك ماركت" width="100%" /></a><br />
+      <strong>بلاك ماركت</strong><br />
+      <sub>تطبيق تجارة الشوارع والأوكار والمخزون وحروب النفوذ</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/phantom.jpg"><img src="docs/screenshots/phantom.jpg" alt="فانتوم" width="100%" /></a><br />
+      <strong>فانتوم</strong><br />
+      <sub>تطبيق عقود الاغتيال السرية وطور القصة داخل الجوال</sub>
+    </td>
+  </tr>
+</table>
+
 </div>
 
 ---
