@@ -141,6 +141,10 @@ fn default_true() -> bool {
     true
 }
 
+fn default_false() -> bool {
+    false
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HustlingConfig {
@@ -153,8 +157,8 @@ pub struct HustlingConfig {
     pub key_admin: String,     // default "F3" (test menu)
     pub admin_enabled: bool,   // default false
     pub wallpaper_enabled: bool, // default true
-    #[serde(default = "default_true")]
-    pub show_bag: bool,        // default true (backpack/duffel on back with real GTA VI straps)
+    #[serde(default = "default_false")]
+    pub show_bag: bool,        // permanently off by default (no backpack/straps clashing with Wardrobe)
 }
 
 impl Default for HustlingConfig {
@@ -169,7 +173,7 @@ impl Default for HustlingConfig {
             key_admin: "F3".to_string(),
             admin_enabled: false,
             wallpaper_enabled: true,
-            show_bag: true,
+            show_bag: false,
         }
     }
 }
@@ -342,7 +346,7 @@ pub fn render_hustling_cfg_luau(cfg: &HustlingConfig) -> String {
     let key_admin = key_name_to_vk(&cfg.key_admin);
     let admin = if cfg.admin_enabled { "true" } else { "false" };
     let wallpaper = if cfg.wallpaper_enabled { "true" } else { "false" };
-    let show_bag = if cfg.show_bag { "true" } else { "false" };
+    let show_bag = "false";
 
     format!(
         "-- Managed by Wiiz Launcher (live hot-reloadable)\n\
@@ -511,6 +515,37 @@ pub fn save_character_editor_settings(
         }
     }
     Ok(norm)
+}
+
+/// Removes `%LOCALAPPDATA%\WiizWardrobe` (runtime store, saved looks, settings & logs)
+/// when Outfit Editor is uninstalled from the last port that had it installed.
+fn cleanup_wardrobe_appdata_if_unused() {
+    #[cfg(test)]
+    {
+        return;
+    }
+    #[cfg(not(test))]
+    {
+        if let Ok(dir) = installs_dir() {
+            if let Ok(entries) = fs::read_dir(&dir) {
+                let still_used = entries.flatten().any(|e| {
+                    e.file_name()
+                        .to_string_lossy()
+                        .to_ascii_lowercase()
+                        .ends_with(&format!("__{CHARACTER_EDITOR_MOD_ID}.json"))
+                });
+                if still_used {
+                    return;
+                }
+            }
+        }
+        if let Some(local) = dirs::data_local_dir() {
+            let dir = local.join("WiizWardrobe");
+            if dir.is_dir() {
+                let _ = fs::remove_dir_all(&dir);
+            }
+        }
+    }
 }
 
 pub fn write_rent_cfg(port: &PortInfo, cfg: &RentConfig) -> Result<PathBuf, String> {
@@ -1793,6 +1828,12 @@ pub fn uninstall_vise_mod(port: &PortInfo, mod_id: &str) -> Result<ModStatusRepo
     }
     if let Ok(bdir) = backups_dir(&format!("{}__{mod_id}", port.port_key)) {
         let _ = fs::remove_dir_all(bdir);
+    }
+
+    // When Outfit Editor is removed and no other port still has it installed, clean up
+    // its runtime AppData store (`%LOCALAPPDATA%\WiizWardrobe`) so re-installing starts 100% clean.
+    if mod_id == CHARACTER_EDITOR_MOD_ID {
+        cleanup_wardrobe_appdata_if_unused();
     }
 
     // Cleanly uninstall shared VISE Core if no other VISE gameplay mods remain!

@@ -29,7 +29,7 @@ const DEFAULT_CFG: HustlingConfig = {
   keyAdmin: "F3",
   adminEnabled: false,
   wallpaperEnabled: true,
-  showBag: true,
+  showBag: false,
 };
 
 const LETTER_KEYS = ["O", "P", "U", "Y", "N", "H", "B", "G", "J", "K", "L", "M", "T", "V", "X", "Z"];
@@ -354,18 +354,6 @@ export function HustlingDrawer({ open, onClose }: { open: boolean; onClose: () =
 
           {/* 3. Options */}
           <div className="space-y-3 border-t border-line/70 pt-4">
-            <SettingRow
-              label={t("hustling.showBag")}
-              description={t("hustling.showBagHint")}
-              control={
-                <Toggle
-                  checked={cfg.showBag ?? true}
-                  onChange={(showBag) => setCfg((c) => ({ ...c, showBag }))}
-                  label={t("hustling.showBag")}
-                />
-              }
-            />
-
             <SettingRow
               label={t("hustling.wallpaper")}
               description={t("hustling.wallpaperHint")}

@@ -1,9 +1,9 @@
 {
   "id": "wiiz-hustling",
-  "version": "1.7.1-ar.17",
-  "payload_sha256": "103b8f4eee8bc5cdc7582d6aa304b333850f2c7559cfedf5502f8b0c9ed00635",
-  "payload_size": 1933345,
-  "installed_size": 3715541,
+  "version": "1.7.1-ar.18",
+  "payload_sha256": "1a438990d5020661389b70b6a4460d9e4b860e067387fcf09bcfddb9b3f4b60b",
+  "payload_size": 1933354,
+  "installed_size": 3715553,
   "file_count": 60,
   "files": [
     {
@@ -18,8 +18,8 @@
     },
     {
       "archive_path": "scripts/drug_dealer.luau",
-      "size": 146184,
-      "sha256": "095ed12dcb47aa24827a0c3accf70ee4730b02f60183ea78b18b3757a26c283a"
+      "size": 146196,
+      "sha256": "97b2642b9e6c3ec19d3bc845d644f64185ff7fde809e81cbf14777f8811d4b88"
     },
     {
       "archive_path": "scripts/drug_dropoff.luau",
