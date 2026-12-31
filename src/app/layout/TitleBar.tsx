@@ -72,16 +72,30 @@ export function TitleBar() {
     <header
       data-tauri-drag-region
       dir="ltr"
-      className="relative z-40 flex h-[52px] shrink-0 items-center justify-between bg-shell ps-5"
+      className="relative z-40 flex h-[56px] shrink-0 items-center justify-between overflow-visible bg-[#0a0c12] ps-5"
     >
+      {/* Signature GTA VI obsidian artwork banner (no baked text — existing Logo icon sits cleanly on top) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <img
+          src="/launcher-header.webp"
+          alt=""
+          draggable={false}
+          className="h-full w-full select-none object-cover object-center opacity-95"
+        />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-white/10 via-white/20 to-white/10" />
+      </div>
+
       {/* Left: Brand Lockup + Clean Pill Navigation */}
-      <div className="flex items-center gap-5">
-        <Logo className="scale-[0.94] origin-left" />
+      <div className="relative z-10 flex items-center gap-5">
+        <Logo className="scale-[0.94] origin-left drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]" />
 
         <nav
           dir={locale === "ar" ? "rtl" : "ltr"}
           aria-label={t("nav.label")}
-          className="flex items-center gap-1 rounded-xl border border-line/80 bg-well/90 p-1"
+          className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#0b0d14]/80 p-1 backdrop-blur-md"
         >
           {NAV_ITEMS.map(({ id, icon: Icon, label }) => {
             const active = page === id;
@@ -111,12 +125,12 @@ export function TitleBar() {
       </div>
 
       {/* Center: Interactive Port Switcher Pill */}
-      <div ref={menuRef} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+      <div ref={menuRef} className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
         <button
           type="button"
           onClick={() => (detectedPorts.length > 0 ? setMenuOpen((o) => !o) : go("settings"))}
           title={t("titlebar.changePort")}
-          className="flex h-[32px] max-w-[380px] items-center gap-2.5 rounded-full border border-line/90 bg-raised/90 px-3.5 text-[12px] font-semibold text-fg-soft shadow-[0_2px_10px_rgba(0,0,0,0.28)] transition-all hover:border-white/15 hover:bg-raised-hover hover:text-fg"
+          className="flex h-[32px] max-w-[380px] items-center gap-2.5 rounded-full border border-white/12 bg-[#0d1018]/85 px-3.5 text-[12px] font-semibold text-fg-soft shadow-[0_2px_12px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all hover:border-white/20 hover:bg-raised-hover hover:text-fg"
         >
           <StatusDot tone={port?.valid ? "ok" : "warn"} />
           {port ? (
@@ -180,7 +194,7 @@ export function TitleBar() {
       </div>
 
       {/* Right: Launcher Auto-Update Pill + Language Switch + Window Controls */}
-      <div className="flex h-full items-center">
+      <div className="relative z-10 flex h-full items-center">
         {appUpdates?.hasLauncherUpdate && appUpdates.launcherLatestVersion && (
           <button
             type="button"
@@ -208,7 +222,7 @@ export function TitleBar() {
           onClick={toggleLocale}
           title={`${t("sidebar.language.title")} — ${t("sidebar.language.subtitle")}`}
           aria-label={t("sidebar.language.subtitle")}
-          className="me-3 flex h-[30px] items-center gap-1.5 rounded-lg border border-line/80 bg-raised/80 px-2.5 text-[11.5px] font-bold text-fg-soft transition-all hover:border-accent/45 hover:bg-raised-hover hover:text-fg active:scale-95"
+          className="me-3 flex h-[30px] items-center gap-1.5 rounded-lg border border-white/12 bg-[#0d1018]/80 px-2.5 text-[11.5px] font-bold text-fg-soft backdrop-blur-md transition-all hover:border-accent/45 hover:bg-raised-hover hover:text-fg active:scale-95"
         >
           <Languages size={14} strokeWidth={2} className="text-accent" />
           <span>{locale === "ar" ? "EN" : "AR"}</span>

@@ -1,20 +1,20 @@
-﻿{
-    "id":  "wiiz-character-editor",
-    "version":  "0.6.0-ar.5",
-    "payload_sha256":  "79838936fa8fbfae63607040d1529b8a173609577ff7979733c09bed367590da",
-    "payload_size":  2440412,
-    "installed_size":  4663900,
-    "file_count":  2,
-    "files":  [
-                  {
-                      "archive_path":  "mods/WiizWardrobe.asi",
-                      "size":  4663808,
-                      "sha256":  "4bbf488560bb7677f819d43e7f74fcc0751c7fabed922336bf586a8848c54eab"
-                  },
-                  {
-                      "archive_path":  "mods/WiizWardrobe.toml",
-                      "size":  92,
-                      "sha256":  "ca3dc3f8a358a13b3e528288f742b1de9d8d60cc1f602f35cf68701f6c911583"
-                  }
-              ]
+{
+  "id": "wiiz-character-editor",
+  "version": "0.9.0-ar.1",
+  "payload_sha256": "af0fc09353d402db3741b4b43e52b9c10357633e934d3fe681a6ecaa48824731",
+  "payload_size": 2641688,
+  "installed_size": 4898396,
+  "file_count": 2,
+  "files": [
+    {
+      "archive_path": "mods/WiizWardrobe.asi",
+      "size": 4898304,
+      "sha256": "8b271078ec901f504bb3f732068eb9875236dd0b8ede6fd13df9ce398698486b"
+    },
+    {
+      "archive_path": "mods/WiizWardrobe.toml",
+      "size": 92,
+      "sha256": "ca3dc3f8a358a13b3e528288f742b1de9d8d60cc1f602f35cf68701f6c911583"
+    }
+  ]
 }
